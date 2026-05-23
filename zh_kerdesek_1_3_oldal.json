@@ -1,0 +1,2260 @@
+{
+  "title": "ZH kérdések – 1–3. oldal (150 kérdés)",
+  "timeLimit": 90,
+  "pointsPerQ": 1,
+  "infinite": false,
+  "created": "2026-05-23T00:00:00.000Z",
+  "questions": [
+    {
+      "id": 2000,
+      "type": "multiple",
+      "text": "Az élelmiszer-biztonság körébe tartozó kockázatok közül melyik számít fizikai veszélynek?",
+      "options": [
+        "Salmonella jelenléte",
+        "Hajszál az élelmiszerben",
+        "Növényvédőszer-maradvány",
+        "Mikotoxin jelenléte"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2001,
+      "type": "truefalse",
+      "text": "A vírusok az élelmiszerben képesek aktívan szaporodni.",
+      "options": [
+        "Igaz",
+        "Hamis"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2002,
+      "type": "multiple",
+      "text": "Melyik állítás igaz a baktériumspórákra?",
+      "options": [
+        "Csak nedves közegben maradnak életképesek",
+        "Rövid ideig maradnak fenn",
+        "Kedvező körülmények között újra baktériummá alakulhatnak",
+        "Nem ellenálló képletek"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2003,
+      "type": "multiple",
+      "text": "Az exotoxinokra jellemző, hogy:",
+      "options": [
+        "kizárólag Gram-negatív baktériumok termelik",
+        "hőstabil lipopoliszacharidok",
+        "a baktérium lízise után szabadulnak fel",
+        "fehérjetermészetű mérgek"
+      ],
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2004,
+      "type": "multiple",
+      "text": "Melyik tartozik az élelmiszerekben használható tartósítószerek közé?",
+      "options": [
+        "Szorbinsav",
+        "Oxálsav",
+        "Szolanin",
+        "Ciánhidrogén"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2005,
+      "type": "multiple",
+      "text": "A sózás tartósító hatása elsősorban annak köszönhető, hogy:",
+      "options": [
+        "növeli az élelmiszer pH-ját",
+        "fokozza az enzimműködést",
+        "csökkenti a vízaktivitást",
+        "oxigént termel"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2006,
+      "type": "multiple",
+      "text": "A benzoesav elsősorban:",
+      "options": [
+        "lúgos közegben hatékony",
+        "savas élelmiszerekben használható eredményesen",
+        "kizárólag baktériumokra hat",
+        "nem oldódik vízben"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2007,
+      "type": "multiple",
+      "text": "Melyik adalékanyag kapcsolódik leginkább a pácolt húsokhoz?",
+      "options": [
+        "Nizin",
+        "Nitrit",
+        "Propionsav",
+        "Natamicin"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2008,
+      "type": "multiple",
+      "text": "A nitrit egyik fontos szerepe:",
+      "options": [
+        "a hús zöld színének kialakítása",
+        "a penészek szaporodásának gyorsítása",
+        "a Clostridium botulinum elleni védelem",
+        "a víztartalom növelése"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2009,
+      "type": "multiple",
+      "text": "A kén-dioxidra jellemző, hogy:",
+      "options": [
+        "kizárólag penészek ellen hat",
+        "nem allergizál",
+        "enzimgátló hatású",
+        "lúgos közegben hatékony"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2010,
+      "type": "multiple",
+      "text": "Melyik mikroorganizmus-csoportba tartozik a Giardia lamblia?",
+      "options": [
+        "Gomba",
+        "Protozoon",
+        "Vírus",
+        "Baktérium"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2011,
+      "type": "multiple",
+      "text": "A Toxoplasma gondii fertőzés forrása lehet:",
+      "options": [
+        "kizárólag hal",
+        "csak szennyezett ivóvíz",
+        "macskaürülékkel szennyezett környezet",
+        "kizárólag nyers tej"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2012,
+      "type": "multiple",
+      "text": "Az orsógiliszta:",
+      "options": [
+        "egysejtű parazita",
+        "vírus",
+        "többsejtű féreg",
+        "baktérium"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2013,
+      "type": "multiple",
+      "text": "A Trichinella spiralis fertőzés leggyakrabban:",
+      "options": [
+        "romlott gyümölcstől alakul ki",
+        "elégtelenül hőkezelt hús fogyasztásával terjed",
+        "rovarcsípéssel terjed",
+        "tejcukor fogyasztásával függ össze"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2014,
+      "type": "multiple",
+      "text": "A vírusokra jellemző, hogy:",
+      "options": [
+        "jól tűrik a fagyasztást",
+        "csak meleg közegben maradnak fertőzőképesek",
+        "azonnal elpusztulnak savas közegben",
+        "kizárólag állatokban fordulnak elő"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2015,
+      "type": "multiple",
+      "text": "Melyik állítás igaz a mikroszkopikus gombákra?",
+      "options": [
+        "Nem képeznek spórát",
+        "Szabad szemmel is észlelhetők lehetnek",
+        "Kisebbek a vírusoknál",
+        "Csak vízben képesek élni"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2016,
+      "type": "multiple",
+      "text": "Az endotoxinokra jellemző, hogy:",
+      "options": [
+        "fehérjetermészetűek",
+        "toxoiddá alakíthatók",
+        "a baktérium pusztulásakor szabadulnak fel",
+        "mindig hőlabilisak"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2017,
+      "type": "multiple",
+      "text": "A Campylobacter az élelmiszer-biztonság szempontjából:",
+      "options": [
+        "fizikai veszélyforrás",
+        "mikrobiológiai veszély",
+        "technológiai adalékanyag",
+        "allergén"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2018,
+      "type": "multiple",
+      "text": "Melyik NEM számít tartósítószernek?",
+      "options": [
+        "Propionsav",
+        "Nitrit",
+        "Szorbinsav",
+        "Lizozim"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2019,
+      "type": "multiple",
+      "text": "A baromfi vágása során a megfelelő kábítás azért fontos, mert:",
+      "options": [
+        "gyorsítja a fagyasztást",
+        "csökkenti a toll növekedését",
+        "elősegíti a megfelelő kivérzést",
+        "növeli a hús zsírtartalmát"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2020,
+      "type": "multiple",
+      "text": "A forrázás célja a baromfiiparban:",
+      "options": [
+        "a hús színezése",
+        "a tolltüszők fellazítása",
+        "a zsírtartalom csökkentése",
+        "a baktériumok teljes elpusztítása"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2021,
+      "type": "multiple",
+      "text": "A kemény forrázás:",
+      "options": [
+        "40°C alatt történik",
+        "55°C feletti hőmérsékletet jelent",
+        "kizárólag pulykánál alkalmazható",
+        "száraz technológia"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2022,
+      "type": "multiple",
+      "text": "A kopasztógépek működésében fontos szerepet játszanak:",
+      "options": [
+        "fémkések",
+        "gőzfejek",
+        "gumiból készült ujjak",
+        "centrifugák"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2023,
+      "type": "multiple",
+      "text": "A cukrászati készítmények közé tartozik:",
+      "options": [
+        "kizárólag a torta",
+        "csak az előrecsomagolt édesség",
+        "a vendéglátásban készített fagylalt is",
+        "minden cukortartalmú ital"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2024,
+      "type": "multiple",
+      "text": "A főzött krém lehűtését:",
+      "options": [
+        "24 órán belül kell megkezdeni",
+        "azonnal mélyfagyasztással kell végezni",
+        "rövid időn belül meg kell kezdeni",
+        "kizárólag szobahőmérsékleten lehet végezni"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2025,
+      "type": "multiple",
+      "text": "A nyomózsák használata után:",
+      "options": [
+        "elegendő vízzel kiöblíteni",
+        "fertőtleníteni kell",
+        "csak megszárítani szükséges",
+        "tilos újra használni"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2026,
+      "type": "multiple",
+      "text": "A hidegkonyhai készítményeket:",
+      "options": [
+        "fogyasztás előtt mindig újramelegítik",
+        "kizárólag melegen szolgálják fel",
+        "hűtve tárolják a fogyasztásig",
+        "csak üzemi környezetben lehet készíteni"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2027,
+      "type": "multiple",
+      "text": "A majonézes termékeknél különösen fontos:",
+      "options": [
+        "a magas lúgosság",
+        "a savas kémhatás",
+        "az alacsony cukortartalom",
+        "a magas alkoholtartalom"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2028,
+      "type": "multiple",
+      "text": "A félkész cukrászati termékeket:",
+      "options": [
+        "felengedés után újra lehet fagyasztani",
+        "csak egyszer szabad lefagyasztani",
+        "mindig szobahőmérsékleten kell tárolni",
+        "kizárólag azonnal felhasználva biztonságosak"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2029,
+      "type": "multiple",
+      "text": "A nyomonkövetés célja:",
+      "options": [
+        "az íz javítása",
+        "az eltarthatóság csökkentése",
+        "az azonosíthatóság biztosítása",
+        "a csomagolás színezése"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2030,
+      "type": "multiple",
+      "text": "A Cryptosporidium parvum esetében igaz, hogy:",
+      "options": [
+        "a cysták érzékenyek a klórra",
+        "kizárólag levegővel terjed",
+        "szennyezett vízzel is fertőzhet",
+        "csak madarakat betegít meg"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2031,
+      "type": "multiple",
+      "text": "Melyik állítás igaz a nitrátra?",
+      "options": [
+        "közvetlenül erős baktériumölő hatású",
+        "nitritté alakulva fejti ki hatását",
+        "csak színezőanyagként alkalmazzák",
+        "vírusellenes szer"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2032,
+      "type": "multiple",
+      "text": "Az alumínium:",
+      "options": [
+        "minden mennyiségben ártalmatlan",
+        "savas közegben nem oldódhat ki",
+        "nagyobb mennyiségben toxikus lehet",
+        "kizárólag üvegből kerülhet az ételbe"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2033,
+      "type": "multiple",
+      "text": "A kadmium:",
+      "options": [
+        "esszenciális nyomelem",
+        "rákkeltőként is ismert",
+        "csak növényekben fordul elő",
+        "nem károsítja a vesét"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2034,
+      "type": "multiple",
+      "text": "A Cr(VI):",
+      "options": [
+        "nélkülözhetetlen vitamin",
+        "ártalmatlan nyomelem",
+        "toxikus vegyület",
+        "baktériumfajta"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2035,
+      "type": "multiple",
+      "text": "A fagylalt:",
+      "options": [
+        "nem számít cukrászati készítménynek",
+        "kizárólag ipari termék lehet",
+        "a cukrászati készítmények közé sorolható",
+        "nem tartozik vendéglátó-ipari terméknek"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2036,
+      "type": "multiple",
+      "text": "A hidegkonyhai készítmények fogyaszthatósági idejénél:",
+      "options": [
+        "a legkevésbé romlandó összetevő számít",
+        "csak a csomagolás típusa fontos",
+        "a legromlandóbb alapanyagot kell figyelembe venni",
+        "nincs gyártói felelősség"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2037,
+      "type": "multiple",
+      "text": "A protozoonok:",
+      "options": [
+        "többsejtű férgek",
+        "egysejtű élőlények",
+        "kizárólag állatokban élnek",
+        "baktériumokból fejlődnek ki"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2038,
+      "type": "multiple",
+      "text": "A mikotoxinokat leggyakrabban:",
+      "options": [
+        "vírusok termelik",
+        "fonalas gombák hozzák létre",
+        "paraziták állítják elő",
+        "algák képezik"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2039,
+      "type": "multiple",
+      "text": "Az élelmiszer-mikrobiológia:",
+      "options": [
+        "csak a romlott élelmiszerekkel foglalkozik",
+        "kizárólag vírusokat vizsgál",
+        "az élelmiszerekben előforduló mikrobákat tanulmányozza",
+        "csupán a fertőtlenítőszerek vizsgálata"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2040,
+      "type": "multiple",
+      "text": "A lisztszitálás a cukrászati higiénében:",
+      "options": [
+        "felesleges művelet",
+        "az előkészítés része lehet",
+        "kizárólag díszítésre szolgál",
+        "csak nagyüzemben alkalmazható"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2041,
+      "type": "multiple",
+      "text": "A levegő tisztasága különösen fontos:",
+      "options": [
+        "olajsütés során",
+        "gépi habverésnél",
+        "mosogatás közben",
+        "csomagolás után"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2042,
+      "type": "multiple",
+      "text": "A baromfiiparban a függesztés:",
+      "options": [
+        "a kopasztás után történik",
+        "az élő állat átvétele után következik",
+        "csak kézzel végezhető",
+        "a hűtés része"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2043,
+      "type": "multiple",
+      "text": "Melyik NEM jellemző a baktériumokra?",
+      "options": [
+        "Osztódással szaporodnak",
+        "Egyesek toxint termelnek",
+        "Klorofillt tartalmaznak",
+        "Lehetnek gömb vagy pálcika alakúak"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2044,
+      "type": "multiple",
+      "text": "A szorbinsav:",
+      "options": [
+        "a mikrobák enzimrendszerére hathat",
+        "kizárólag húsokban alkalmazható",
+        "vírusellenes oltóanyag",
+        "nehézfém"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2045,
+      "type": "multiple",
+      "text": "A propionsavat gyakran alkalmazzák:",
+      "options": [
+        "sütőipari termékekben",
+        "ásványvizekben",
+        "nyers hús színezésére",
+        "kizárólag fagylaltban"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2046,
+      "type": "multiple",
+      "text": "A vendéglátó tevékenység része lehet:",
+      "options": [
+        "csak az élelmiszer előállítása",
+        "kizárólag a szállítás",
+        "az előállítás, tárolás és forgalmazás is",
+        "csak az import"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2047,
+      "type": "multiple",
+      "text": "A Taenia saginata esetében a köztes gazda:",
+      "options": [
+        "sertés",
+        "juh",
+        "szarvasmarha",
+        "macska"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2048,
+      "type": "multiple",
+      "text": "A Staphylococcus aureus toxinja azért különleges, mert:",
+      "options": [
+        "teljesen hőérzékeny",
+        "még magas hőmérsékleten is ellenálló lehet",
+        "kizárólag vízben aktív",
+        "csak vírusfertőzéskor termelődik"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2049,
+      "type": "multiple",
+      "text": "Az élelmiszerbe kerülő növényvédőszer-maradvány:",
+      "options": [
+        "fizikai veszélyforrás",
+        "mikrobiológiai szennyező",
+        "kémiai veszély",
+        "érzékszervi tulajdonság"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2050,
+      "type": "multiple",
+      "text": "Melyik állítás különbözteti meg legpontosabban az élelmiszer-fertőzést az élelmiszer-mérgezéstől?",
+      "options": [
+        "Fertőzés során mindig toxin okozza a tüneteket",
+        "Mérgezéskor élő kórokozó szaporodik a szervezetben",
+        "Fertőzés esetén élő mikroorganizmus jut a szervezetbe",
+        "Mérgezés kizárólag baktérium eredetű lehet"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2051,
+      "type": "multiple",
+      "text": "Élelmiszer eredetű megbetegedés gyanúját elsőként észlelő orvosnak:",
+      "options": [
+        "csak súlyos esetben kell jelentenie",
+        "kizárólag írásban kell értesítenie a hatóságot",
+        "haladéktalanul jelentenie kell az esetet",
+        "csak laboreredmény birtokában tehet bejelentést"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2052,
+      "type": "multiple",
+      "text": "Az alábbiak közül melyik NEM kötelező eleme az ételmérgezés bejelentésének?",
+      "options": [
+        "A gyanús élelmiszer megnevezése",
+        "A betegek főbb tünetei",
+        "A dolgozók fizetési adatai",
+        "A megbetegedés kezdő időpontja"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2053,
+      "type": "multiple",
+      "text": "Botulizmus gyanúja esetén az orvos:",
+      "options": [
+        "megfigyelésre otthon tartja a beteget",
+        "kizárólag telefonos bejelentést tesz",
+        "írásbeli bejelentésre is kötelezett",
+        "csak járvány esetén intézkedik"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2054,
+      "type": "multiple",
+      "text": "A gombamérgezésre gyanús személyek esetében helyes eljárás:",
+      "options": [
+        "tünetmentesség esetén nincs teendő",
+        "azonnali antibiotikum-kezelés",
+        "haladéktalan kórházi beutalás",
+        "kizárólag otthoni megfigyelés"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2055,
+      "type": "multiple",
+      "text": "Az előállító kötelessége ételfertőzés gyanúja esetén:",
+      "options": [
+        "a gyanús termék gyors értékesítése",
+        "a minták megsemmisítése",
+        "a forgalmazás azonnali felfüggesztése",
+        "a készletek átcímkézése"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2056,
+      "type": "multiple",
+      "text": "Miért fontos a glikogén jelenléte a húsérés folyamatában?",
+      "options": [
+        "Fehérjeszintézist indít el",
+        "Tejsav képződik belőle",
+        "Megakadályozza az elvéreztetést",
+        "Semlegesíti a toxinokat"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2057,
+      "type": "multiple",
+      "text": "A PSE húsra jellemző, hogy:",
+      "options": [
+        "sötét és feszes állományú",
+        "magas vízmegkötő képességű",
+        "gyors pH-csökkenés alakul ki benne",
+        "kiváló eltarthatóságú"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2058,
+      "type": "multiple",
+      "text": "A DFD hús eltarthatósága azért rosszabb, mert:",
+      "options": [
+        "túl alacsony a pH-ja",
+        "magasabb a végső pH-értéke",
+        "túlzott a tejsavképződés",
+        "kiszárad a tárolás során"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2059,
+      "type": "multiple",
+      "text": "A sertések szállítása során melyik módszer az általános?",
+      "options": [
+        "Lekötözve",
+        "Ketrecben",
+        "Szabadon",
+        "Függesztve"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2060,
+      "type": "multiple",
+      "text": "A vágóhidat az élelmiszerbiztonsági információkkal általában:",
+      "options": [
+        "a vágás után kell ellátni",
+        "legkésőbb 24 órával az érkezés előtt kell tájékoztatni",
+        "csak fertőzésgyanú esetén kell értesíteni",
+        "kizárólag szóban kell tájékoztatni"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2061,
+      "type": "multiple",
+      "text": "Melyik NEM tartozik az élelmiszerbiztonsági információk közé?",
+      "options": [
+        "Gyógyszeres kezelések várakozási ideje",
+        "Laboratóriumi eredmények",
+        "Az állatok napi takarmányadagjának ára",
+        "A gazdaság állategészségügyi állapota"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2062,
+      "type": "multiple",
+      "text": "A pihentetés egyik célja vágás előtt:",
+      "options": [
+        "az izomzat kiszárítása",
+        "a baktériumok véráramba jutásának fokozása",
+        "a glikogénraktárak regenerációja",
+        "a hús pH-jának emelése"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2063,
+      "type": "multiple",
+      "text": "Sertés esetében a pihentetés ajánlott ideje általában:",
+      "options": [
+        "2 óra",
+        "6 óra",
+        "12 óra",
+        "48 óra"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2064,
+      "type": "multiple",
+      "text": "A megfelelő kábítás egyik feltétele:",
+      "options": [
+        "teljes szívleállás",
+        "öntudatlan állapot és működő keringés",
+        "azonnali rigor mortis",
+        "teljes izomgörcs"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2065,
+      "type": "multiple",
+      "text": "A narkotikus kábítás során leggyakrabban alkalmazott gáz:",
+      "options": [
+        "nitrogén",
+        "oxigén",
+        "ammónia",
+        "szén-dioxid"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2066,
+      "type": "multiple",
+      "text": "A véreztetés higiéniai hibájának számít:",
+      "options": [
+        "a fej eltávolítása",
+        "a nyelőcső átvágása",
+        "a testmosás",
+        "a szegycsont hasítása"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2067,
+      "type": "multiple",
+      "text": "A sertésforrázás célja:",
+      "options": [
+        "a hús sterilizálása",
+        "a zsír kiolvasztása",
+        "a szőrtüszők fellazítása",
+        "a hús pH-jának növelése"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2068,
+      "type": "multiple",
+      "text": "A teljes forrázás egyik lehetséges hátránya:",
+      "options": [
+        "elégtelen elvéreztetés",
+        "szennyeződés kerülhet a tüdőbe",
+        "az izmok megfagynak",
+        "teljes fehérjebomlás indul meg"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2069,
+      "type": "multiple",
+      "text": "A HACCP rendszer elsődleges célja:",
+      "options": [
+        "a késztermék utólagos javítása",
+        "az élelmiszerbiztonsági veszélyek megelőzése",
+        "a termelési költségek növelése",
+        "kizárólag dokumentáció készítése"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2070,
+      "type": "multiple",
+      "text": "A HACCP rövidítésben a „C” jelentése:",
+      "options": [
+        "Consumption",
+        "Critical",
+        "Chemical",
+        "Certificate"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2071,
+      "type": "multiple",
+      "text": "A modern élelmiszerbiztonsági szemlélet szerint:",
+      "options": [
+        "a végtermék vizsgálata önmagában elegendő",
+        "a hibák kijavítása fontosabb, mint megelőzésük",
+        "az élelmiszerbiztonságot a gyártási folyamatba kell beépíteni",
+        "csak laboratóriumi vizsgálatokkal biztosítható a biztonság"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2072,
+      "type": "multiple",
+      "text": "A GHP elsősorban:",
+      "options": [
+        "konkrét gyártási receptúrákat ír le",
+        "általános higiéniai feltételeket biztosít",
+        "kizárólag húsiparra vonatkozik",
+        "csak exporttermékekre alkalmazható"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2073,
+      "type": "multiple",
+      "text": "A GMP lényege:",
+      "options": [
+        "kizárólag mikrobiológiai mintavétel",
+        "az élelmiszer előállítás technológiai szabályozása",
+        "veszélyes hulladék kezelése",
+        "kizárólag takarítási utasítás"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2074,
+      "type": "multiple",
+      "text": "A HACCP rendszerre igaz, hogy:",
+      "options": [
+        "csak a készterméket ellenőrzi",
+        "a „termőföldtől az asztalig” alkalmazható",
+        "kizárólag nagyüzemekben működik",
+        "nem foglalkozik kockázatértékeléssel"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2075,
+      "type": "multiple",
+      "text": "A folyamatos kontroll egyik előnye:",
+      "options": [
+        "a helyesbítés csak hónapokkal később történik",
+        "a veszélyek előre jelezhetők",
+        "nincs szükség dokumentációra",
+        "kizárólag laboratóriumban végezhető"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2076,
+      "type": "multiple",
+      "text": "Fizikai veszélyforrás lehet:",
+      "options": [
+        "Campylobacter",
+        "aflatoxin",
+        "hajszál",
+        "nitrit"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2077,
+      "type": "multiple",
+      "text": "Az élelmiszerbiztonság szempontjából a Salmonella:",
+      "options": [
+        "kémiai veszély",
+        "biológiai veszély",
+        "fizikai veszély",
+        "technológiai adalékanyag"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2078,
+      "type": "multiple",
+      "text": "A GHP és GMP a HACCP rendszerben:",
+      "options": [
+        "opcionális elemek",
+        "előfeltételi programok",
+        "kizárólag dokumentációs eszközök",
+        "csak ellenőrzési módszerek"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2079,
+      "type": "multiple",
+      "text": "Az 5M rendszerben melyik NEM szerepel?",
+      "options": [
+        "Munkaerő",
+        "Műveletek",
+        "Marketing",
+        "Minőségmegőrzés"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2080,
+      "type": "multiple",
+      "text": "Az étrend-kiegészítőkre igaz, hogy:",
+      "options": [
+        "gyógyszernek minősülnek",
+        "kizárólag vitaminokat tartalmazhatnak",
+        "koncentrált formában tartalmaznak élettani hatású anyagokat",
+        "csak folyékony formában forgalmazhatók"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2081,
+      "type": "multiple",
+      "text": "Az étrend-kiegészítők forgalomba hozatalához:",
+      "options": [
+        "minden esetben gyógyszerengedély szükséges",
+        "nincs szükség semmilyen bejelentésre",
+        "notifikáció szükséges",
+        "kizárólag orvosi recept kell"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2082,
+      "type": "multiple",
+      "text": "A notifikáció során be kell nyújtani:",
+      "options": [
+        "az összes fogyasztó nevét",
+        "a címkét és az adatlapot",
+        "a gyártó bankszámlaszámát",
+        "klinikai vizsgálatok teljes anyagát"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2083,
+      "type": "multiple",
+      "text": "Ha egy étrend-kiegészítő címkéjén „engedélyszám” szerepel, az:",
+      "options": [
+        "kötelező elem",
+        "a gyógyszerré minősítést jelenti",
+        "megtévesztő lehet",
+        "a magas vitamintartalmat jelzi"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2084,
+      "type": "multiple",
+      "text": "Az NRV jelentése:",
+      "options": [
+        "legmagasabb toxikus dózis",
+        "napi beviteli referenciaérték",
+        "kötelező gyógyszeradag",
+        "veszélyességi mutató"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2085,
+      "type": "multiple",
+      "text": "A C-vitamin 100%-os NRV értéke azt jelenti, hogy:",
+      "options": [
+        "nincs benne C-vitamin",
+        "a napi ajánlott bevitel felét tartalmazza",
+        "a napi ajánlott mennyiséget tartalmazza",
+        "túladagolást okoz"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2086,
+      "type": "multiple",
+      "text": "Az UL érték jelentése:",
+      "options": [
+        "minimálisan szükséges adag",
+        "technológiai határérték",
+        "legfelső tolerálható beviteli szint",
+        "kötelező napi vitaminmennyiség"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2087,
+      "type": "multiple",
+      "text": "Az étrend-kiegészítőket nem szabad összekeverni:",
+      "options": [
+        "a gyógyszerekkel és funkcionális élelmiszerekkel",
+        "a csomagolt húsokkal",
+        "a fűszerekkel",
+        "az allergénekkel"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2088,
+      "type": "multiple",
+      "text": "Az alábbiak közül melyik tekinthető funkcionális élelmiszernek?",
+      "options": [
+        "D-vitamin kapszula",
+        "Vitaminnal dúsított gyümölcslé",
+        "Antibiotikum",
+        "Inzulininjekció"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2089,
+      "type": "multiple",
+      "text": "A vitaminok minimális mennyisége étrend-kiegészítőben általában:",
+      "options": [
+        "az NRV 1%-a",
+        "az NRV 5%-a",
+        "az NRV 15%-a",
+        "az NRV 80%-a"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2090,
+      "type": "multiple",
+      "text": "Több járási hivatalt érintő ételfertőzés esetén:",
+      "options": [
+        "csak az egyik hivatal jár el",
+        "a hivatalok nem kommunikálhatnak egymással",
+        "kölcsönösen tájékoztatják egymást",
+        "kizárólag a rendőrség jár el"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2091,
+      "type": "multiple",
+      "text": "Külföldről származó gyanús élelmiszer esetén a NÉBIH-et:",
+      "options": [
+        "nem kell értesíteni",
+        "a járási hivatal értesíti",
+        "csak a gyártó értesítheti",
+        "kizárólag a fogyasztó értesítheti"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2092,
+      "type": "multiple",
+      "text": "A gyors vészjelző rendszeren keresztüli azonnali jelentés szükséges lehet:",
+      "options": [
+        "egyetlen enyhe tünettel járó esetnél",
+        "30 vagy több megbetegedett esetén",
+        "csak vírusfertőzésnél",
+        "kizárólag külföldön"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2093,
+      "type": "multiple",
+      "text": "A hús normál végső pH-ja körülbelül:",
+      "options": [
+        "3,0–3,5",
+        "4,0–4,5",
+        "5,3–5,7",
+        "7,5–8,0"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2094,
+      "type": "multiple",
+      "text": "A stressz hatására az állatok izomzatában:",
+      "options": [
+        "nő a glikogéntartalom",
+        "csökken a glikogéntartalom",
+        "megszűnik a tejsavképződés",
+        "azonnali fehérjekicsapódás történik"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2095,
+      "type": "multiple",
+      "text": "A DFD hús egyik jellemzője:",
+      "options": [
+        "világos szín",
+        "erős lévesztés",
+        "tapadós felület",
+        "gyors kiszáradás"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2096,
+      "type": "multiple",
+      "text": "Az exudatív hús esetében:",
+      "options": [
+        "magas a vízmegkötés",
+        "jelentős lékicsöpögés figyelhető meg",
+        "a pH magas marad",
+        "a hús sötét színű"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2097,
+      "type": "multiple",
+      "text": "A vér stabilizálásának célja:",
+      "options": [
+        "a vér alvadásának elősegítése",
+        "a vér fertőtlenítése",
+        "az alvadás megelőzése",
+        "a pH emelése"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2098,
+      "type": "multiple",
+      "text": "A vágás előtti állatorvosi vizsgálat egyik célja:",
+      "options": [
+        "a hús csomagolásának ellenőrzése",
+        "beteg vagy gyanús állatok kiszűrése",
+        "a hús érlelésének megkezdése",
+        "a végtermék minősítése"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2099,
+      "type": "multiple",
+      "text": "A „késztermék-vizsgálattal nem lehet a biztonságot beleellenőrizni a termékbe” szemlélet azt hangsúlyozza, hogy:",
+      "options": [
+        "a laboratóriumi vizsgálat felesleges",
+        "a biztonságot gyártás közben kell biztosítani",
+        "csak az érzékszervi vizsgálat fontos",
+        "az élelmiszerbiztonság kizárólag jogi kérdés"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2100,
+      "type": "multiple",
+      "text": "A hús mikroorganizmusok számára kedvező táptalaj elsősorban azért, mert:",
+      "options": [
+        "alacsony a nedvességtartalma",
+        "jelentős fehérje- és víztartalommal rendelkezik",
+        "steril környezetet biztosít",
+        "magas savtartalma van"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2101,
+      "type": "multiple",
+      "text": "A húsfehérjéket feldolgozás során károsító tényező lehet:",
+      "options": [
+        "a kontrollált hűtés",
+        "az oxigénhiány",
+        "az oxidáció",
+        "a vákuumcsomagolás minden esetben"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2102,
+      "type": "multiple",
+      "text": "A húsüzem telepítésénél az állattartó teleptől való távolság célja elsősorban:",
+      "options": [
+        "az energiafelhasználás csökkentése",
+        "a szaghatások kizárása",
+        "a kártevők és szennyeződés kockázatának mérséklése",
+        "az állatok gyorsabb szállítása"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2103,
+      "type": "multiple",
+      "text": "A tiszta és szennyes övezet elkülönítésének fő célja:",
+      "options": [
+        "a dolgozók mozgásának korlátozása",
+        "a keresztszennyeződés megelőzése",
+        "a hőveszteség csökkentése",
+        "az adminisztráció egyszerűsítése"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2104,
+      "type": "multiple",
+      "text": "Járványhelyzetben a húsüzem kapujánál alkalmazott kerékfertőtlenítő:",
+      "options": [
+        "ajánlott, de nem használható",
+        "csak személyforgalomra szolgál",
+        "kötelezően alkalmazandó lehet",
+        "kizárólag belső terekben használható"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2105,
+      "type": "multiple",
+      "text": "Saját kútról biztosított víz esetén szükséges:",
+      "options": [
+        "kizárólag érzékszervi ellenőrzés",
+        "éves mikrobiológiai és kémiai vizsgálat",
+        "napi klórmérés csak",
+        "kizárólag hatósági mintavétel"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2106,
+      "type": "multiple",
+      "text": "A technológiai szennyvíz:",
+      "options": [
+        "közvetlenül a hálózatba vezethető",
+        "minden esetben ivóvíz minőségű",
+        "tisztítás után vezethető el",
+        "nem különül el a szociális szennyvíztől"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2107,
+      "type": "multiple",
+      "text": "A technológiai előrehaladás elve azt jelenti, hogy:",
+      "options": [
+        "az alapanyag visszakerülhet korábbi műveleti pontra",
+        "az anyagáramlás iránya lehetőleg ne kereszteződjön",
+        "a dolgozók szabadon mozoghatnak az övezetek között",
+        "a hulladék ugyanazon az útvonalon haladhat, mint a késztermék"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2108,
+      "type": "multiple",
+      "text": "Az eszközfertőtlenítő vízének hőmérséklete húsüzemben általában legalább:",
+      "options": [
+        "+20°C",
+        "+42°C",
+        "+65°C",
+        "+82°C"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2109,
+      "type": "multiple",
+      "text": "Miért szükséges az üzemi és külső ládák elkülönítése?",
+      "options": [
+        "Az eltérő szín miatt",
+        "A mechanikai sérülések csökkentésére",
+        "A szennyeződés átvitelének megelőzésére",
+        "Csak logisztikai okból"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2110,
+      "type": "multiple",
+      "text": "A tiszta és szennyes övezet dolgozói:",
+      "options": [
+        "szabadon válthatnak munkaterületet",
+        "ugyanazt az öltözőt használják minden esetben",
+        "csak saját övezetükben dolgozhatnak",
+        "kizárólag adminisztratív okból vannak elkülönítve"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2111,
+      "type": "multiple",
+      "text": "A munkaterületi kézmosónál elvárt vízhőmérséklet körülbelül:",
+      "options": [
+        "10°C",
+        "25°C",
+        "42°C",
+        "60°C"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2112,
+      "type": "multiple",
+      "text": "A rovarcsapdák számozása és térképes jelölése elsősorban:",
+      "options": [
+        "esztétikai célokat szolgál",
+        "a fertőzöttség nyomon követését segíti",
+        "a dolgozók eligazítására szolgál",
+        "csak tűzvédelmi előírás"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2113,
+      "type": "multiple",
+      "text": "A sous-vide technológia egyik alapvető jellemzője:",
+      "options": [
+        "magas oxigéntartalmú csomagolás",
+        "légmentes vákuumcsomagolás",
+        "kizárólag fagyasztott alapanyag használata",
+        "120°C feletti hőkezelés"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2114,
+      "type": "multiple",
+      "text": "Sous-vide eljárás során az étel hőkezelése jellemzően:",
+      "options": [
+        "100°C felett történik",
+        "80–100°C alatti tartományban zajlik",
+        "kizárólag mikrohullámmal történik",
+        "hőkezelés nélkül zajlik"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2115,
+      "type": "multiple",
+      "text": "A sous-vide technológia egyik mikrobiológiai kockázata:",
+      "options": [
+        "aerob baktériumok túlszaporodása",
+        "kizárólag penészképződés",
+        "anaerob baktériumok szaporodása",
+        "vitaminveszteség"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2116,
+      "type": "multiple",
+      "text": "A sous-vide termék gyorshűtését:",
+      "options": [
+        "12 órán belül kell megkezdeni",
+        "azonnal fagyasztással kell végezni",
+        "30 percen belül meg kell kezdeni",
+        "kizárólag szobahőmérsékleten lehet végezni"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2117,
+      "type": "multiple",
+      "text": "Sous-vide tárolás esetén az ajánlott hőmérséklet:",
+      "options": [
+        "+10°C",
+        "+8°C",
+        "+3°C alatt",
+        "-18°C"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2118,
+      "type": "multiple",
+      "text": "A cook-chill technológiában a lehűtést:",
+      "options": [
+        "24 órán belül kell elvégezni",
+        "90 percen belül be kell fejezni",
+        "kizárólag természetes hűtéssel végzik",
+        "csak adagolás után kezdik meg"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2119,
+      "type": "multiple",
+      "text": "Cook-chill technológiánál a tárolási idő általában legfeljebb:",
+      "options": [
+        "24 óra",
+        "3 nap",
+        "5 nap",
+        "30 nap"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2120,
+      "type": "multiple",
+      "text": "Cook-freeze technológiában a gyorsfagyasztás célhőmérséklete:",
+      "options": [
+        "-5°C",
+        "-10°C",
+        "-20°C",
+        "-40°C"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2121,
+      "type": "multiple",
+      "text": "A cook-freeze technológiában a felengedtetés ajánlott módja:",
+      "options": [
+        "szobahőmérsékleten",
+        "folyó meleg vízben",
+        "0–5°C-os hűtőtérben",
+        "közvetlen sütőben"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2122,
+      "type": "multiple",
+      "text": "A módosított atmoszférájú csomagolás célja:",
+      "options": [
+        "az élelmiszer kiszárítása",
+        "a romlási folyamatok lassítása",
+        "az oxigéntartalom minden esetben teljes megszüntetése",
+        "kizárólag a szín javítása"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2123,
+      "type": "multiple",
+      "text": "Húsok csomagolásánál gyakori gázkeverék lehet:",
+      "options": [
+        "hidrogén és hélium",
+        "oxigén, nitrogén és szén-dioxid",
+        "kizárólag ammónia",
+        "metán és nitrogén"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2124,
+      "type": "multiple",
+      "text": "A vákuumcsomagolás hátránya lehet, hogy:",
+      "options": [
+        "az aerob baktériumok gyorsabban szaporodnak",
+        "anaerob mikrobák számára kedvező környezet alakulhat ki",
+        "teljes sterilitást eredményez",
+        "megszünteti az összes toxintermelést"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2125,
+      "type": "multiple",
+      "text": "Az önellenőrzés célja többek között:",
+      "options": [
+        "a dolgozók büntetése",
+        "kizárólag pénzügyi kontroll",
+        "az élelmiszerbiztonság és minőség biztosítása",
+        "csak jogi dokumentáció készítése"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2126,
+      "type": "multiple",
+      "text": "Az önellenőrzés során az ellenőrzést végző lehet:",
+      "options": [
+        "kizárólag hatósági személy",
+        "külső szakértő is",
+        "csak laboratórium",
+        "kizárólag a cégvezető"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2127,
+      "type": "multiple",
+      "text": "Az önellenőrzési tervben a napi ellenőrzések közé tartozhat:",
+      "options": [
+        "éves audit",
+        "személyi higiénia ellenőrzése",
+        "kizárólag pénzügyi vizsgálat",
+        "marketingelemzés"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2128,
+      "type": "multiple",
+      "text": "A CCP pontok ellenőrzése jellemzően:",
+      "options": [
+        "évente történik",
+        "napi szintű lehet",
+        "csak hatósági feladat",
+        "nem része az önellenőrzésnek"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2129,
+      "type": "multiple",
+      "text": "A belső audit célja lehet:",
+      "options": [
+        "kizárólag reklámtevékenység",
+        "komplex önellenőrzés végzése",
+        "csak dolgozói jelenlét ellenőrzése",
+        "értékesítés növelése"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2130,
+      "type": "multiple",
+      "text": "Az önellenőrzési terv részletességét befolyásolja:",
+      "options": [
+        "a dolgozók lakóhelye",
+        "az élelmiszerbiztonsági kockázat mértéke",
+        "a vállalkozás logója",
+        "a reklámköltség"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2131,
+      "type": "multiple",
+      "text": "Az önellenőrzési dokumentáció lehet:",
+      "options": [
+        "kizárólag kézzel írott",
+        "csak elektronikus",
+        "elektronikus vagy papíralapú",
+        "csak hatósági nyomtatvány"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2132,
+      "type": "multiple",
+      "text": "A nem megfelelő eredmény esetén fontos:",
+      "options": [
+        "a dokumentum megsemmisítése",
+        "az ok meghatározása és helyesbítés",
+        "azonnali gyártásnövelés",
+        "a vizsgálat megszüntetése"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2133,
+      "type": "multiple",
+      "text": "Az érzékszervi vizsgálat az önellenőrzésben:",
+      "options": [
+        "nem használható módszer",
+        "kizárólag fogyasztói panasz után alkalmazható",
+        "az egyik alkalmazható ellenőrzési módszer",
+        "csak laboratóriumi vizsgálattal együtt érvényes"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2134,
+      "type": "multiple",
+      "text": "A közétkeztetésre jellemző, hogy:",
+      "options": [
+        "kizárólag éttermi vendéglátás",
+        "meghatározott fogyasztói csoport ellátását végzi",
+        "csak előre csomagolt élelmiszert használ",
+        "nem kapcsolódhat intézményekhez"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2135,
+      "type": "multiple",
+      "text": "A melegítőkonyha feladata elsősorban:",
+      "options": [
+        "nyers hús feldolgozása",
+        "teljes technológiai gyártás",
+        "kész ételek adagolása és szükség szerinti hőkezelése",
+        "kizárólag mosogatás"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2136,
+      "type": "multiple",
+      "text": "A főzőkonyha rendelkezik:",
+      "options": [
+        "kizárólag tálalótérrel",
+        "csak hűtőhelyiséggel",
+        "előkészítő, főző és mosogató helyiségekkel is",
+        "csak raktárral"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2137,
+      "type": "multiple",
+      "text": "A szellőztetés megfelelő kialakításának egyik célja:",
+      "options": [
+        "a pára visszatartása",
+        "a szennyezett levegő eltávolítása",
+        "a por képződésének fokozása",
+        "a tiszta térből szennyezett tér felé történő légáramlás"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2138,
+      "type": "multiple",
+      "text": "A szellőzőnyílásokon alkalmazott hálók feladata:",
+      "options": [
+        "a fény csökkentése",
+        "a rovarok bejutásának akadályozása",
+        "a hőmérséklet növelése",
+        "a páratartalom emelése"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2139,
+      "type": "multiple",
+      "text": "A hűtést igénylő baromfihús szállítási hőmérséklete általában:",
+      "options": [
+        "0–+4°C",
+        "0–+10°C",
+        "+8–+12°C",
+        "-18°C"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2140,
+      "type": "multiple",
+      "text": "Gyorsfagyasztott termék szállításakor jellemző hőmérséklet:",
+      "options": [
+        "-5°C",
+        "-10°C",
+        "-18°C",
+        "+3°C"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2141,
+      "type": "multiple",
+      "text": "Árumozgatás során élelmiszert:",
+      "options": [
+        "rövid ideig lehet a földön tárolni",
+        "csak csomagolva lehet földre tenni",
+        "földön mozgatni tilos",
+        "kizárólag raktárban tilos földre tenni"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2142,
+      "type": "multiple",
+      "text": "Az áruátvételnél ellenőrizni kell:",
+      "options": [
+        "a dolgozók magántelefonszámát",
+        "a csomagolás épségét",
+        "a beszállító reklámanyagát",
+        "a fogyasztók számát"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2143,
+      "type": "multiple",
+      "text": "A gomba átvételekor szükséges lehet:",
+      "options": [
+        "növényvédőszer-engedély",
+        "szakértői igazolás",
+        "állatorvosi oltási könyv",
+        "exportengedély"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2144,
+      "type": "multiple",
+      "text": "A tőkehús szállítási hőmérséklete jellemzően:",
+      "options": [
+        "0–+7°C",
+        "+10–+15°C",
+        "-18°C",
+        "szobahőmérséklet"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2145,
+      "type": "multiple",
+      "text": "A takarítás során a behatási idő azért fontos, mert:",
+      "options": [
+        "csökkenti a vízfogyasztást",
+        "meghatározza a tisztítószer hatékonyságát",
+        "csak adminisztratív adat",
+        "kizárólag esztétikai szerepe van"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2146,
+      "type": "multiple",
+      "text": "A takarítóeszközök esetében elvárás lehet:",
+      "options": [
+        "közös tárolás élelmiszerekkel",
+        "fertőtlenítés nélküli használat",
+        "tisztítás és fertőtlenítés",
+        "kizárólag egyszer használatos kivitel"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2147,
+      "type": "multiple",
+      "text": "A fedett, lábpedálos hulladékgyűjtő előnye:",
+      "options": [
+        "gyorsabb párolgást biztosít",
+        "csökkenti a kézzel történő érintkezést",
+        "növeli a hulladék hőmérsékletét",
+        "megszünteti a fertőtlenítés szükségességét"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2148,
+      "type": "multiple",
+      "text": "A technológiai egyirányúság célja:",
+      "options": [
+        "az árumozgatás lassítása",
+        "a dolgozók útvonalának bonyolítása",
+        "a keresztszennyeződés minimalizálása",
+        "a takarítás megnehezítése"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    },
+    {
+      "id": 2149,
+      "type": "multiple",
+      "text": "A konyhai gépekkel szembeni egyik alapvető követelmény:",
+      "options": [
+        "porózus felület",
+        "rozsdásodás elősegítése",
+        "könnyű tisztíthatóság",
+        "fa borítás alkalmazása minden esetben"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": ""
+    }
+  ]
+}

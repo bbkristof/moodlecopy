@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoodleCopy</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f0eff5;
+  --surface: #ffffff;
+  --surface2: #f7f6fc;
+  --border: #e4e2ef;
+  --border2: #d0cde6;
+  --text: #16142a;
+  --muted: #7c7a99;
+  --muted2: #a9a7c0;
+  --accent: #5b4dff;
+  --accent-h: #7063ff;
+  --accent-bg: #f0eeff;
+  --accent-bd: #cfc9ff;
+  --green: #059669;
+  --green-bg: #ecfdf5;
+  --green-bd: #a7f3d0;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --red-bd: #fecaca;
+  --amber: #d97706;
+  --amber-bg: #fffbeb;
+  --amber-bd: #fde68a;
+  --r: 10px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --shadow: 0 1px 3px rgba(22,20,42,.07), 0 4px 12px rgba(22,20,42,.05);
+  --shadow-md: 0 4px 16px rgba(22,20,42,.1), 0 1px 4px rgba(22,20,42,.06);
+  --shadow-lg: 0 12px 40px rgba(22,20,42,.15), 0 2px 8px rgba(22,20,42,.07);
+}
+
+body {
+  font-family: 'Outfit', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted2); }
+
+/* ── TOPBAR ── */
+.topbar {
+  background: var(--text);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(22,20,42,.25);
+}
+.logo {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logo-icon {
+  width: 30px; height: 30px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.logo-text { color: #fff; }
+.logo-dot { color: #a89dff; }
+
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 6px 12px 6px 6px;
+  border-radius: 100px;
+  transition: background .15s;
+  font-size: 13px;
+  font-weight: 500;
+  position: relative;
+  border: 1px solid rgba(255,255,255,.12);
+}
+.user-pill:hover { background: rgba(255,255,255,.1); }
+.avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  flex-shrink: 0;
+}
+.user-pill-caret { opacity: .5; font-size: 10px; }
+
+/* ── LAYOUT ── */
+.layout { display: flex; min-height: calc(100vh - 56px); }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 230px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 12px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nav-section {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted2);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 16px 10px 6px;
+}
+.nav-section:first-child { padding-top: 0; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--muted);
+  transition: all .15s;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-color: var(--accent-bd);
+  font-weight: 600;
+}
+.nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+
+/* ── MAIN ── */
+.main { flex: 1; padding: 32px; max-width: 920px; }
+.page { display: none; }
+.page.active { display: block; animation: fadeUp .25s ease both; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── PAGE HEADER ── */
+.page-header { margin-bottom: 28px; }
+.page-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.page-sub { font-size: 13px; color: var(--muted); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  transition: box-shadow .2s;
+}
+.card:hover { box-shadow: var(--shadow-md); }
+
+/* ── STATS ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: all .2s;
+}
+.stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.stat-n {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-l {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+/* ── FORMS ── */
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+input[type=text], input[type=number], input[type=password], textarea, select {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(91,77,255,.1);
+}
+textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237c7a99' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--r);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--surface2); border-color: var(--border2); }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent-h); border-color: var(--accent-h); }
+.btn-success { background: var(--green-bg); color: var(--green); border-color: var(--green-bd); }
+.btn-success:hover { background: #d1fae5; }
+.btn-danger { background: var(--red-bg); color: var(--red); border-color: var(--red-bd); }
+.btn-danger:hover { background: #fee2e2; }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); border-color: var(--border); }
+.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+.btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-icon { width: 32px; height: 32px; padding: 0; border-radius: 8px; flex-shrink: 0; }
+
+/* ── TAGS ── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 100px;
+  letter-spacing: .02em;
+}
+.tag-blue   { background: var(--accent-bg); color: var(--accent); }
+.tag-green  { background: var(--green-bg); color: var(--green); }
+.tag-red    { background: var(--red-bg); color: var(--red); }
+.tag-amber  { background: var(--amber-bg); color: var(--amber); }
+.tag-gray   { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+/* ── TABLE ── */
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 11px 16px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; background: var(--surface2); border-bottom: 1px solid var(--border); }
+td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--surface2); }
+
+/* ── CHIPS ── */
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  padding: 6px 14px;
+  border-radius: 100px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  transition: all .15s;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ── OPTION ROWS ── */
+.opt-row { display: flex; gap: 8px; align-items: center; margin-bottom: 7px; }
+.opt-row input { flex: 1; margin: 0; }
+.ok-btn {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--muted);
+  font-family: 'Outfit', sans-serif;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.ok-btn.on { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+.del-opt {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--muted2);
+  font-size: 14px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.del-opt:hover { background: var(--red-bg); color: var(--red); }
+.add-opt-btn {
+  border: 1.5px dashed var(--border2);
+  border-radius: var(--r);
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  width: 100%;
+  font-family: 'Outfit', sans-serif;
+  margin-top: 6px;
+  transition: all .15s;
+}
+.add-opt-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+
+/* ── TRUE/FALSE ── */
+.tf-row { display: flex; gap: 10px; }
+.tf-b {
+  flex: 1; padding: 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.tf-b:hover { border-color: var(--border2); background: var(--surface2); }
+.tf-b.on { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+
+/* ── QUIZ PLAY ── */
+.pq-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+  transition: all .2s;
+  animation: fadeUp .2s ease both;
+}
+.pq-card.ok { border-color: var(--green); background: var(--green-bg); }
+.pq-card.no { border-color: var(--red); background: var(--red-bg); }
+.pq-header { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+.pq-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted2);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.pq-q { font-size: 15px; font-weight: 600; line-height: 1.5; }
+.pq-opts { display: flex; flex-direction: column; gap: 8px; }
+.pq-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--surface2);
+  transition: all .15s;
+}
+.pq-opt:hover { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+.pq-opt.sel { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+.pq-opt.ck  { border-color: var(--green); background: var(--green-bg); color: var(--green); font-weight: 700; }
+.pq-opt.wk  { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+.pq-checkbox {
+  width: 26px; height: 26px;
+  border-radius: 6px; /* square for checkbox feel */
+  border: 1.5px solid var(--border2);
+  font-size: 14px;
+  background: var(--surface);
+}
+.pq-let {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: var(--surface);
+  font-family: 'JetBrains Mono', monospace;
+  transition: all .15s;
+}
+.pq-opt.sel .pq-let { background: var(--accent); border-color: var(--accent); color: white; }
+.pq-opt.ck  .pq-let { background: var(--green); border-color: var(--green); color: white; }
+.pq-opt.wk  .pq-let { background: var(--red); border-color: var(--red); color: white; }
+.pq-feedback {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  font-size: 13px;
+  font-weight: 600;
+  animation: fadeUp .2s ease;
+}
+.pq-feedback.show { display: flex; }
+.pq-feedback.ok { background: var(--green-bg); color: var(--green); border: 1.5px solid var(--green-bd); }
+.pq-feedback.no { background: var(--red-bg); color: var(--red); border: 1.5px solid var(--red-bd); }
+
+/* ── QUIZ BAR ── */
+.quiz-bar {
+  position: sticky;
+  bottom: 0;
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  padding: 14px 32px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 90;
+  box-shadow: 0 -4px 20px rgba(22,20,42,.08);
+}
+.quiz-bar.show { display: flex; }
+.timer {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+}
+.timer.urg { color: var(--red); animation: blink .8s ease infinite; }
+.timer.infinite { color: var(--green); font-size: 18px; font-family: 'Outfit', sans-serif; }
+@keyframes blink { 50% { opacity: .4; } }
+
+/* ── RESULT ── */
+.result-wrap {
+  max-width: 580px;
+  margin: 0 auto;
+  padding: 40px 24px;
+  text-align: center;
+}
+.result-emoji { font-size: 64px; margin-bottom: 12px; }
+.result-pct {
+  font-size: 72px;
+  font-weight: 800;
+  letter-spacing: -.06em;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.result-cap { font-size: 16px; color: var(--muted); margin-bottom: 32px; font-weight: 500; }
+.result-stats { display: flex; gap: 14px; justify-content: center; margin-bottom: 32px; flex-wrap: wrap; }
+.rs {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px 24px;
+  min-width: 100px;
+  box-shadow: var(--shadow);
+}
+.rs-n { font-size: 28px; font-weight: 800; letter-spacing: -.03em; }
+.rs-l { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+.rev-section { text-align: left; margin-bottom: 28px; }
+.rev-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; }
+.rev-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  box-shadow: var(--shadow);
+}
+.rev-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.rev-q { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.rev-a { font-size: 12px; color: var(--muted); }
+.rev-tip { font-size: 12px; color: var(--amber); font-weight: 600; margin-top: 3px; }
+
+/* ── Q ITEMS in editor ── */
+.q-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 11px 14px;
+  margin-bottom: 6px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  transition: all .15s;
+}
+.q-item:hover { border-color: var(--border2); background: var(--surface); box-shadow: var(--shadow); }
+.q-num-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted2);
+  background: var(--border);
+  border-radius: 6px;
+  padding: 2px 7px;
+  flex-shrink: 0;
+}
+.q-text { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-correct-hint { font-size: 11px; color: var(--green); font-weight: 600; margin-top: 2px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(22,20,42,.5);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+  padding: 28px;
+  width: 480px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn .2s cubic-bezier(.34,1.56,.64,1);
+}
+.modal.wide { width: 580px; }
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(.94) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.modal-title { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+.modal-close { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); font-size: 14px; transition: all .15s; }
+.modal-close:hover { background: var(--red-bg); color: var(--red); border-color: var(--red-bd); }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+/* ── USER MENU ── */
+.user-menu {
+  position: absolute; top: 46px; right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 8px;
+  min-width: 230px;
+  box-shadow: var(--shadow-lg);
+  z-index: 300;
+  display: none;
+  animation: modalIn .15s ease;
+}
+.user-menu.show { display: block; }
+.user-menu-label { font-size: 10px; font-weight: 700; color: var(--muted2); text-transform: uppercase; letter-spacing: .1em; padding: 6px 10px 4px; }
+.user-menu-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background .12s;
+}
+.user-menu-item:hover { background: var(--surface2); }
+.user-menu-item.current { background: var(--accent-bg); color: var(--accent); }
+
+/* ── EMPTY STATE ── */
+.empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--muted);
+}
+.empty-icon { font-size: 40px; margin-bottom: 12px; opacity: .4; }
+.empty-text { font-size: 14px; line-height: 1.6; }
+
+/* ── ACTIVITY ── */
+.activity-item {
+  font-size: 13px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.activity-item:last-child { border: none; }
+
+/* ── IMPORT AREA ── */
+.import-drop {
+  border: 2px dashed var(--border2);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  background: var(--surface2);
+}
+.import-drop:hover { border-color: var(--accent); background: var(--accent-bg); }
+.import-drop input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.import-drop-icon { font-size: 28px; margin-bottom: 8px; }
+.import-drop-text { font-size: 13px; font-weight: 600; color: var(--muted); }
+.import-drop-sub { font-size: 12px; color: var(--muted2); margin-top: 3px; }
+
+/* ── TOGGLE SWITCH ── */
+.sw { position: relative; width: 42px; height: 24px; cursor: pointer; flex-shrink: 0; }
+.sw input { opacity: 0; width: 0; height: 0; }
+.sw-track { position: absolute; inset: 0; background: var(--border2); border-radius: 100px; transition: .2s; }
+.sw-track::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.sw input:checked + .sw-track { background: var(--green); }
+.sw input:checked + .sw-track::before { transform: translateX(18px); }
+
+/* ── FILL INPUT for quiz ── */
+.fill-row { display: flex; gap: 8px; align-items: center; }
+.fill-row input { flex: 1; margin: 0; }
+.fill-row input.correct-fill { border-color: var(--green); background: var(--green-bg); }
+.fill-row input.wrong-fill { border-color: var(--red); background: var(--red-bg); }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* ── SECTION HEADER ── */
+.section-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.section-hd h2 { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+
+/* ── EDITOR PANEL ── */
+.editor-panel { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 4px; }
+
+/* ── TOAST ── */
+.toast-el {
+  position: fixed;
+  bottom: 28px; right: 28px;
+  background: var(--text);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: var(--r-lg);
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all .3s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none;
+  max-width: 340px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toast-el.show { opacity: 1; transform: translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 720px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .sidebar { display: none; }
+  .main { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">📚</div>
+    <div><span class="logo-text">Moodle</span><span class="logo-dot">Copy</span></div>
+  </div>
+  <div class="user-pill" onclick="toggleUserMenu()" style="position:relative">
+    <div class="avatar" id="top-av">A</div>
+    <span id="top-name">Admin</span>
+    <span class="user-pill-caret">▼</span>
+    <div class="user-menu" id="user-menu"></div>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="nav-section">Főmenü</div>
+  <div class="nav-item active" onclick="nav('dashboard',this)"><span class="nav-icon">🏠</span> Irányítópult</div>
+  <div class="nav-item" onclick="nav('courses',this)"><span class="nav-icon">📚</span> Kurzusok</div>
+  <div class="nav-item" onclick="nav('tests',this)"><span class="nav-icon">📝</span> Tesztek</div>
+  <div class="nav-item" onclick="nav('grades',this)"><span class="nav-icon">📊</span> Eredmények</div>
+  <div class="nav-section" id="nav-admin-label">Admin</div>
+  <div class="nav-item" id="nav-users" onclick="nav('users',this)"><span class="nav-icon">👥</span> Felhasználók</div>
+  <div class="nav-item" id="nav-take" style="display:none" onclick="nav('take',this)"><span class="nav-icon">▶</span> Teszt kitöltése</div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page active">
+  <div class="page-header">
+    <div class="page-title">Üdvözlünk, <span id="dash-uname">Admin</span>! 👋</div>
+    <div class="page-sub" id="dash-role">Rendszergazda nézet</div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat"><div class="stat-n" id="s-users">1</div><div class="stat-l">Felhasználó</div></div>
+    <div class="stat"><div class="stat-n" id="s-courses">0</div><div class="stat-l">Kurzus</div></div>
+    <div class="stat"><div class="stat-n" id="s-tests">0</div><div class="stat-l">Teszt</div></div>
+    <div class="stat"><div class="stat-n" id="s-results">0</div><div class="stat-l">Beadás</div></div>
+  </div>
+  <div class="card">
+    <div style="font-size:14px;font-weight:700;margin-bottom:14px;letter-spacing:-.01em">Legutóbbi tevékenység</div>
+    <div id="activity-box"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Még nincs tevékenység.</div></div></div>
+  </div>
+</div>
+
+<!-- COURSES -->
+<div id="page-courses" class="page">
+  <div class="page-header">
+    <div class="page-title">Kurzusok</div>
+    <div class="page-sub">Hozz létre kurzusokat és rendeld hozzá a teszteket</div>
+  </div>
+  <div id="course-actions"></div>
+  <div id="course-list"></div>
+</div>
+
+<!-- TESTS -->
+<div id="page-tests" class="page">
+  <div class="page-header">
+    <div class="page-title">Tesztek</div>
+    <div class="page-sub">Tesztek kezelése, szerkesztése és JSON importálása</div>
+  </div>
+  <div id="test-actions"></div>
+  <div id="test-list"></div>
+</div>
+
+<!-- GRADES -->
+<div id="page-grades" class="page">
+  <div class="page-header">
+    <div class="page-title">Eredmények</div>
+    <div class="page-sub">Beadott tesztek és pontszámok összesítése</div>
+  </div>
+  <div id="grades-content"></div>
+</div>
+
+<!-- USERS -->
+<div id="page-users" class="page">
+  <div class="page-header">
+    <div class="page-title">Felhasználók</div>
+    <div class="page-sub">Felhasználók meghívása és szerepkör-kezelés</div>
+  </div>
+  <button class="btn btn-primary" onclick="showModal('modal-user')" style="margin-bottom:20px">+ Új felhasználó</button>
+  <div class="table-wrap"><table id="user-table"></table></div>
+</div>
+
+<!-- TAKE -->
+<div id="page-take" class="page">
+  <div id="take-content"></div>
+</div>
+
+</main>
+</div>
+
+<!-- QUIZ BAR -->
+<div class="quiz-bar" id="quiz-bar">
+  <div>
+    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px;font-weight:700">Hátralévő idő</div>
+    <div class="timer" id="q-timer">00:00</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="tag tag-blue" id="q-live" style="font-size:13px;padding:5px 14px">0 / 0</div>
+    <button class="btn btn-primary" onclick="submitQuiz()">✓ Teszt beadása</button>
+  </div>
+</div>
+
+<!-- ══ MODALS ══ -->
+
+<!-- User modal -->
+<div class="modal-overlay" id="modal-user">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Új felhasználó hozzáadása</div>
+      <div class="modal-close" onclick="closeModal('modal-user')">✕</div>
+    </div>
+    <div class="field"><label>Teljes név</label><input type="text" id="u-name" placeholder="Pl. Kovács Anna"></div>
+    <div class="field"><label>Email cím</label><input type="text" id="u-email" placeholder="kovacs@email.hu"></div>
+    <div class="field"><label>Jelszó</label><input type="password" id="u-pass" placeholder="Jelszó"></div>
+    <div class="field"><label>Szerepkör</label>
+      <select id="u-role">
+        <option value="student">👩‍🎓 Tanuló — csak teszteket tölthet ki</option>
+        <option value="teacher">👩‍🏫 Tanár — teszteket hozhat létre és szerkeszthet</option>
+        <option value="admin">🔑 Admin — teljes hozzáférés</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-user')">Mégse</button>
+      <button class="btn btn-primary" onclick="saveUser()">Felhasználó hozzáadása</button>
+    </div>
+  </div>
+</div>
+
+<!-- Course modal -->
+<div class="modal-overlay" id="modal-course">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Új kurzus létrehozása</div>
+      <div class="modal-close" onclick="closeModal('modal-course')">✕</div>
+    </div>
+    <div class="field"><label>Kurzus neve</label><input type="text" id="c-name" placeholder="Pl. Biológia ZH"></div>
+    <div class="field"><label>Leírás (opcionális)</label><textarea id="c-desc" placeholder="Rövid leírás..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-course')">Mégse</button>
+      <button class="btn btn-primary" onclick="saveCourse()">Kurzus létrehozása</button>
+    </div>
+  </div>
+</div>
+
+<!-- Test modal -->
+<div class="modal-overlay" id="modal-test">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div class="modal-title">Új teszt létrehozása</div>
+      <div class="modal-close" onclick="closeModal('modal-test')">✕</div>
+    </div>
+    <div class="form-row" style="margin-bottom:0">
+      <div class="field"><label>Teszt neve</label><input type="text" id="t-name" placeholder="Pl. 1. ZH kérdések"></div>
+      <div class="field"><label>Kurzus</label><select id="t-course"></select></div>
+    </div>
+    <div class="field">
+      <label>Időkorlát</label>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <label class="sw" style="margin:0"><input type="checkbox" id="t-infinite" onchange="toggleInfinite()"><span class="sw-track"></span></label>
+        <span id="infinite-label" style="font-size:13px;font-weight:600;color:var(--muted)">Nincs időkorlát</span>
+      </div>
+      <input type="number" id="t-time" value="60" min="1" max="9999" placeholder="perc" style="display:none">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-test')">Mégse</button>
+      <button class="btn btn-primary" onclick="saveTest()">Teszt létrehozása</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit question modal -->
+<div class="modal-overlay" id="modal-editq">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div class="modal-title" id="editq-title">Kérdés szerkesztése</div>
+      <div class="modal-close" onclick="closeModal('modal-editq')">✕</div>
+    </div>
+    <div class="field">
+      <label>Kérdés típusa</label>
+      <div class="chip-row" id="editq-chips">
+        <button class="chip on" onclick="setEditType('multiple')">Feleletválasztós</button>
+        <button class="chip" onclick="setEditType('truefalse')">Igaz / Hamis</button>
+        <button class="chip" onclick="setEditType('fillin')">Kitöltős</button>
+      </div>
+    </div>
+    <div class="field"><label>Kérdés szövege</label><textarea id="editq-text" style="min-height:90px" placeholder="Írd be a kérdést..."></textarea></div>
+    <div id="editq-options-area"></div>
+    <div class="field"><label>Magyarázat (opcionális)</label><input type="text" id="editq-exp" placeholder="Megjelenik helytelen válasz után..."></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-editq')">Mégse</button>
+      <button class="btn btn-primary" onclick="saveEditQ()">💾 Mentés</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-el" id="toast"></div>
+
+<script>
+// ══ STATE ══
+let DB = {
+  users: [{id:1,name:'Admin',email:'admin@admin.hu',pass:'admin',role:'admin'}],
+  courses: [], tests: [], results: [], activity: []
+};
+let me = DB.users[0];
+let editingTestId = null;
+let editQState = {testId:null, qId:null, type:'multiple', tfChoice:'true'};
+let qTimer = null, qTimeLeft = 0, qInfinite = false;
+let pAnswers = {}, playTest = null, playQs = [];
+
+function persist(){ try{ localStorage.setItem('mc_v5', JSON.stringify(DB)); }catch(e){} }
+function restore(){ try{ const d=localStorage.getItem('mc_v5'); if(d) DB=JSON.parse(d); }catch(e){} }
+restore();
+
+// ══ NAV ══
+function nav(page, el){
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(page !== 'take'){ clearInterval(qTimer); document.getElementById('quiz-bar').classList.remove('show'); }
+  const renders = { dashboard:renderDash, courses:renderCourses, tests:renderTests, users:renderUsers, grades:renderGrades, take:renderTake };
+  if(renders[page]) renders[page]();
+}
+
+// ══ DASHBOARD ══
+function renderDash(){
+  document.getElementById('dash-uname').textContent = me.name;
+  document.getElementById('dash-role').textContent = {admin:'Rendszergazda nézet',teacher:'Tanár nézet',student:'Tanuló nézet'}[me.role];
+  ['users','courses','tests','results'].forEach(k => document.getElementById('s-'+k).textContent = DB[k].length);
+  const ab = document.getElementById('activity-box');
+  if(!DB.activity.length){ ab.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Még nincs tevékenység.</div></div>'; return; }
+  ab.innerHTML = DB.activity.slice(-10).reverse().map(a=>`<div class="activity-item"><span>•</span>${a}</div>`).join('');
+}
+
+// ══ USERS ══
+const rc = r => r==='admin'?'#dc2626':r==='teacher'?'#5b4dff':'#059669';
+const rt = r => r==='admin'?'tag-red':r==='teacher'?'tag-blue':'tag-green';
+const rl = r => r==='admin'?'Admin':r==='teacher'?'Tanár':'Tanuló';
+
+function renderUsers(){
+  const t = document.getElementById('user-table');
+  t.innerHTML = '<thead><tr><th>Felhasználó</th><th>Email</th><th>Szerepkör</th><th></th></tr></thead><tbody>' +
+  DB.users.map(u=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" style="width:32px;height:32px;font-size:13px;background:${rc(u.role)}">${u.name[0]}</div>
+      <div><div style="font-weight:600;font-size:13px">${u.name}</div></div>
+    </div></td>
+    <td style="color:var(--muted);font-size:13px">${u.email}</td>
+    <td><span class="tag ${rt(u.role)}">${rl(u.role)}</span></td>
+    <td style="text-align:right">${me.role==='admin'&&u.id!==1?`<button class="btn btn-danger btn-xs" onclick="delUser(${u.id})">Törlés</button>`:''}</td>
+  </tr>`).join('') + '</tbody>';
+}
+
+function showModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+function saveUser(){
+  const name  = document.getElementById('u-name').value.trim();
+  const email = document.getElementById('u-email').value.trim();
+  const pass  = document.getElementById('u-pass').value.trim();
+  const role  = document.getElementById('u-role').value;
+  if(!name||!email||!pass){ toast('❗ Töltsd ki az összes mezőt!'); return; }
+  if(DB.users.find(u=>u.email===email)){ toast('❗ Ez az email már foglalt!'); return; }
+  DB.users.push({id:Date.now(),name,email,pass,role});
+  DB.activity.push(`✅ Új felhasználó: ${name} (${rl(role)})`);
+  persist(); closeModal('modal-user'); renderUsers(); renderDash();
+  ['u-name','u-email','u-pass'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ Felhasználó sikeresen hozzáadva!');
+}
+function delUser(id){
+  if(!confirm('Biztosan törlöd ezt a felhasználót?')) return;
+  DB.users = DB.users.filter(u=>u.id!==id);
+  persist(); renderUsers(); renderDash(); toast('Felhasználó törölve.');
+}
+
+// ══ USER MENU ══
+let menuOpen = false;
+function toggleUserMenu(){
+  const menu = document.getElementById('user-menu');
+  menuOpen = !menuOpen;
+  if(!menuOpen){ menu.classList.remove('show'); return; }
+  menu.innerHTML = '<div class="user-menu-label">Felhasználó váltás</div>' +
+  DB.users.map(u=>`<div class="user-menu-item ${u.id===me.id?'current':''}" onclick="switchUser(${u.id})">
+    <div class="avatar" style="width:28px;height:28px;font-size:11px;background:${rc(u.role)}">${u.name[0]}</div>
+    <div style="flex:1"><div style="font-size:13px;font-weight:${u.id===me.id?700:500}">${u.name}</div></div>
+    <span class="tag ${rt(u.role)}" style="font-size:10px">${rl(u.role)}</span>
+  </div>`).join('');
+  menu.classList.add('show');
+  setTimeout(()=>document.addEventListener('click', closeOut, true), 0);
+}
+function closeOut(e){
+  if(!document.getElementById('user-menu').contains(e.target)){
+    document.getElementById('user-menu').classList.remove('show');
+    menuOpen = false;
+    document.removeEventListener('click', closeOut, true);
+  }
+}
+function switchUser(id){
+  me = DB.users.find(u=>u.id===id);
+  document.getElementById('top-av').textContent = me.name[0];
+  document.getElementById('top-av').style.background = rc(me.role);
+  document.getElementById('top-name').textContent = me.name;
+  document.getElementById('user-menu').classList.remove('show');
+  menuOpen = false;
+  const s = me.role === 'student';
+  document.getElementById('nav-users').style.display = s?'none':'flex';
+  document.getElementById('nav-admin-label').style.display = s?'none':'block';
+  document.getElementById('nav-take').style.display = s?'flex':'none';
+  playTest = null; clearInterval(qTimer);
+  document.getElementById('quiz-bar').classList.remove('show');
+  const firstNav = document.querySelector('.nav-item:not([style*="none"])');
+  nav('dashboard', firstNav);
+  if(firstNav) firstNav.classList.add('active');
+  toast(`👤 Bejelentkezve: ${me.name}`);
+}
+
+// ══ COURSES ══
+function renderCourses(){
+  const canEdit = me.role !== 'student';
+  document.getElementById('course-actions').innerHTML = canEdit
+    ? `<button class="btn btn-primary" onclick="showModal('modal-course')" style="margin-bottom:20px">+ Új kurzus</button>` : '';
+  const cl = document.getElementById('course-list');
+  if(!DB.courses.length){ cl.innerHTML = '<div class="empty"><div class="empty-icon">📚</div><div class="empty-text">Még nincs kurzus.<br>Hozz létre egyet a fenti gombbal!</div></div>'; return; }
+  cl.innerHTML = DB.courses.map(c=>{
+    const tCount = DB.tests.filter(t=>t.courseId===c.id).length;
+    return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+      <div style="min-width:0">
+        <div style="font-weight:700;font-size:15px;margin-bottom:4px">${c.name}</div>
+        ${c.desc?`<div style="font-size:13px;color:var(--muted);margin-bottom:8px">${c.desc}</div>`:''}
+        <span class="tag tag-blue">${tCount} teszt</span>
+      </div>
+      ${canEdit?`<button class="btn btn-danger btn-sm" onclick="delCourse(${c.id})">Törlés</button>`:''}
+    </div>`;
+  }).join('');
+}
+function saveCourse(){
+  const name = document.getElementById('c-name').value.trim();
+  if(!name){ toast('❗ Add meg a kurzus nevét!'); return; }
+  DB.courses.push({id:Date.now(), name, desc:document.getElementById('c-desc').value.trim()});
+  DB.activity.push(`📗 Új kurzus: ${name}`);
+  persist(); closeModal('modal-course'); renderCourses(); renderDash();
+  document.getElementById('c-name').value=''; document.getElementById('c-desc').value='';
+  toast('✅ Kurzus létrehozva!');
+}
+function delCourse(id){
+  if(!confirm('Törlöd a kurzust és az összes hozzá tartozó tesztet?')) return;
+  DB.courses = DB.courses.filter(c=>c.id!==id);
+  DB.tests   = DB.tests.filter(t=>t.courseId!==id);
+  persist(); renderCourses(); renderDash(); toast('Kurzus törölve.');
+}
+
+// ══ TIME TOGGLE ══
+function toggleInfinite(){
+  const inf = document.getElementById('t-infinite').checked;
+  const timeInput = document.getElementById('t-time');
+  timeInput.style.display = inf ? 'none' : 'block';
+  document.getElementById('infinite-label').textContent = inf ? 'Nincs időkorlát (végtelen)' : 'Időkorlát megadva';
+  document.getElementById('infinite-label').style.color = inf ? 'var(--green)' : 'var(--muted)';
+}
+
+// ══ JSON IMPORT ══
+function importJSON(input){
+  const file = input.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try{
+      const d = JSON.parse(e.target.result);
+      if(!Array.isArray(d.questions)||!d.questions.length){ toast('❗ Hibás JSON vagy üres kérdéslista!'); return; }
+      if(!DB.courses.length)
+        DB.courses.push({id:Date.now(), name:'Importált kurzus', desc:'Automatikusan létrehozva'});
+      const testName = d.title || file.name.replace('.json','');
+      DB.tests.push({
+        id: Date.now()+Math.random(),
+        name: testName,
+        courseId: DB.courses[0].id,
+        timeLimit: d.timeLimit||60,
+        infinite: !!d.infinite,
+        questions: d.questions.map((q,i)=>({...q, id:Date.now()+i+Math.random()})),
+        createdBy: me.id
+      });
+      DB.activity.push(`📥 Importálva: ${testName} (${d.questions.length} kérdés)`);
+      persist(); renderTests(); renderDash();
+      toast(`✅ ${d.questions.length} kérdés importálva!`);
+    } catch(err){ toast('❗ Hiba a JSON olvasásakor: '+err.message); }
+    input.value = '';
+  };
+  r.readAsText(file, 'UTF-8');
+}
+
+// ══ TESTS ══
+function renderTests(){
+  const canEdit = me.role !== 'student';
+  document.getElementById('test-actions').innerHTML = canEdit
+    ? `<div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-primary" onclick="openNewTest()">+ Új teszt</button>
+        <label class="btn" style="cursor:pointer;position:relative">
+          📥 JSON importálás
+          <input type="file" accept=".json" onchange="importJSON(this)" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%">
+        </label>
+      </div>` : '';
+
+  const tl = document.getElementById('test-list');
+  if(!DB.tests.length){
+    tl.innerHTML = `<div class="empty"><div class="empty-icon">📝</div><div class="empty-text">Még nincs teszt.<br>Hozz létre egyet, vagy importálj JSON fájlt!</div></div>`;
+    return;
+  }
+  tl.innerHTML = DB.tests.map(t => {
+    const course = DB.courses.find(c=>c.id===t.courseId);
+    const isEd   = editingTestId === t.id;
+    const tLabel = t.infinite ? '⏾ Nincs időkorlát' : (t.timeLimit||60)+' perc';
+    const qCount = (t.questions||[]).length;
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div style="min-width:0">
+          <div style="font-weight:700;font-size:15px;letter-spacing:-.01em;margin-bottom:5px">${t.name}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${course?`<span class="tag tag-gray">${course.name}</span>`:''}
+            <span class="tag tag-gray">${tLabel}</span>
+            <span class="tag tag-gray">${qCount} kérdés</span>
+          </div>
+        </div>
+        ${canEdit?`<div style="display:flex;gap:6px;flex-shrink:0">
+          <button class="btn btn-sm" onclick="toggleEdit(${t.id})" style="${isEd?'background:var(--accent-bg);color:var(--accent);border-color:var(--accent-bd)':''}">${isEd?'✕ Bezárás':'✏ Szerkesztés'}</button>
+          <button class="btn btn-danger btn-sm" onclick="delTest(${t.id})">Törlés</button>
+        </div>`:''}
+      </div>
+      ${isEd ? renderEditor(t) : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderEditor(t){
+  const qc = (t.questions||[]).length;
+  return `<div class="editor-panel">
+    <div class="section-hd">
+      <h2>Kérdések (${qc})</h2>
+      <button class="btn btn-sm btn-primary" onclick="openAddQ(${t.id})">+ Kérdés hozzáadása</button>
+    </div>
+    ${qc===0
+      ? '<div class="empty" style="padding:24px"><div class="empty-icon" style="font-size:28px">❓</div><div class="empty-text">Még nincs kérdés.<br>Adj hozzá egyet, vagy importálj JSON-t!</div></div>'
+      : `<div>${(t.questions||[]).map((q,i)=>renderQItem(t.id,q,i)).join('')}</div>`
+    }
+  </div>`;
+}
+
+function renderQItem(tid, q, i){
+  const typeLabel = {multiple:'Választós', truefalse:'Igaz/Hamis', fillin:'Kitöltős'}[q.type]||q.type;
+  const multiTag  = (q.type==='multiple' && q.multiCorrect) ? '<span class="tag tag-blue" style="font-size:10px;margin-left:4px">☑ többes</span>' : '';
+  let correctHint = '';
+  if(q.type==='fillin') correctHint = q.correct_text||'';
+  else correctHint = (q.options||[]).filter((_,j)=>(q.correct||[]).includes(j)).join(' / ')||'—';
+  return `<div class="q-item">
+    <div class="q-num-badge">${i+1}</div>
+    <div style="flex:1;min-width:0">
+      <div class="q-text">${q.text}</div>
+      <div style="display:flex;gap:8px;margin-top:3px;align-items:center;flex-wrap:wrap">
+        <span class="tag tag-gray" style="font-size:10px">${typeLabel}</span>${multiTag}
+        <span class="q-correct-hint">✓ ${correctHint}</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:5px;flex-shrink:0">
+      <button class="btn btn-xs" onclick="openEditQ(${tid},'${q.id}')" title="Szerkesztés">✏ Szerkesztés</button>
+      <button class="btn btn-danger btn-xs" onclick="delQ(${tid},'${q.id}')" title="Törlés">✕</button>
+    </div>
+  </div>`;
+}
+
+// ══ QUESTION ADD/EDIT ══
+function openAddQ(tid){
+  editQState = {testId:tid, qId:null, type:'multiple', tfChoice:'true'};
+  document.getElementById('editq-title').textContent = '➕ Új kérdés hozzáadása';
+  document.getElementById('editq-text').value = '';
+  document.getElementById('editq-exp').value = '';
+  setEditType('multiple', null);
+  showModal('modal-editq');
+}
+
+function openEditQ(tid, qid){
+  const t = DB.tests.find(x=>x.id===tid);
+  const q = t.questions.find(x=>String(x.id)===String(qid));
+  if(!q) return;
+  editQState = {testId:tid, qId:qid, type:q.type, tfChoice:'true'};
+  document.getElementById('editq-title').textContent = '✏ Kérdés szerkesztése';
+  document.getElementById('editq-text').value = q.text||'';
+  document.getElementById('editq-exp').value = q.explanation||'';
+  setEditType(q.type, q);
+  showModal('modal-editq');
+}
+
+function setEditType(type, existingQ){
+  editQState.type = type;
+  document.querySelectorAll('#editq-chips .chip').forEach(c=>c.classList.remove('on'));
+  const chip = [...document.querySelectorAll('#editq-chips .chip')].find(c=>c.onclick.toString().includes(`'${type}'`));
+  if(chip) chip.classList.add('on');
+
+  const area = document.getElementById('editq-options-area');
+  if(type === 'multiple'){
+    const opts = existingQ?.options || ['','','',''];
+    const cor  = existingQ?.correct || [0];
+    const isMulti = existingQ ? (cor.length > 1) : false;
+    area.innerHTML = `
+    <div class="field">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <label style="margin:0">Válaszlehetőségek</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--muted)">
+          <label class="sw" style="margin:0"><input type="checkbox" id="eq-multi-toggle" ${isMulti?'checked':''} onchange="onMultiToggle()"><span class="sw-track"></span></label>
+          <span id="eq-multi-label" style="color:${isMulti?'var(--accent)':'var(--muted)'}">${isMulti?'Több helyes válasz':'Egy helyes válasz'}</span>
+        </label>
+      </div>
+      <div id="eq-multi-hint" style="font-size:12px;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-bd);border-radius:8px;padding:7px 12px;margin-bottom:10px;display:${isMulti?'block':'none'}">
+        ✓ Több helyes választ is megjelölhetsz — a tanuló <strong>mindegyiket</strong> ki kell válassza a pontért.
+      </div>
+      <div id="eq-mcopts">${opts.map((o,i)=>`<div class="opt-row">
+        <input type="text" value="${o.replace(/"/g,'&quot;').replace(/</g,'&lt;')}" placeholder="${['A','B','C','D','E','F'][i]}...">
+        <button class="ok-btn ${cor.includes(i)?'on':''}" onclick="togEqOk(this)" title="Ez a helyes válasz">✓</button>
+        <button class="del-opt" onclick="rmEqOpt(this)" title="Törlés">✕</button>
+      </div>`).join('')}</div>
+      <button class="add-opt-btn" onclick="addEqOpt()">+ Lehetőség hozzáadása</button>
+    </div>`;
+  } else if(type === 'truefalse'){
+    const iTrue = !existingQ || (existingQ.correct||[0]).includes(0);
+    editQState.tfChoice = iTrue ? 'true' : 'false';
+    area.innerHTML = `<div class="field"><label>Melyik a helyes válasz?</label>
+      <div class="tf-row">
+        <button class="tf-b ${iTrue?'on':''}" onclick="setEqTF('true',this)">✅ Igaz</button>
+        <button class="tf-b ${!iTrue?'on':''}" onclick="setEqTF('false',this)">❌ Hamis</button>
+      </div>
+    </div>`;
+  } else {
+    const ct = existingQ?.correct_text || '';
+    area.innerHTML = `<div class="field"><label>Helyes válasz szövege</label>
+      <input type="text" id="eq-fillin" value="${ct.replace(/"/g,'&quot;')}" placeholder="Pl.: Budapest">
+      <div style="font-size:12px;color:var(--muted);margin-top:-8px">A tanuló pontosan ezt kell beírja (nem érzékeny a kis-/nagybetűre)</div>
+    </div>`;
+  }
+}
+
+function togEqOk(btn){
+  const isMulti = document.getElementById('eq-multi-toggle')?.checked;
+  if(!isMulti){
+    btn.closest('#eq-mcopts').querySelectorAll('.ok-btn').forEach(b=>b.classList.remove('on'));
+  }
+  btn.classList.toggle('on');
+  // ensure at least one is on in single mode
+  if(!isMulti && !btn.classList.contains('on')) btn.classList.add('on');
+}
+function onMultiToggle(){
+  const isMulti = document.getElementById('eq-multi-toggle').checked;
+  const label   = document.getElementById('eq-multi-label');
+  const hint    = document.getElementById('eq-multi-hint');
+  label.textContent = isMulti ? 'Több helyes válasz' : 'Egy helyes válasz';
+  label.style.color = isMulti ? 'var(--accent)' : 'var(--muted)';
+  hint.style.display = isMulti ? 'block' : 'none';
+  if(!isMulti){
+    // In single mode: keep only first checked, uncheck rest
+    let found = false;
+    document.querySelectorAll('#eq-mcopts .ok-btn').forEach(b=>{
+      if(b.classList.contains('on') && !found){ found=true; }
+      else { b.classList.remove('on'); }
+    });
+    if(!found) document.querySelector('#eq-mcopts .ok-btn')?.classList.add('on');
+  }
+}
+
+function rmEqOpt(el){
+  const r = el.closest('.opt-row');
+  if(r.parentElement.children.length <= 2){ toast('❗ Legalább 2 lehetőség kell!'); return; }
+  r.remove();
+}
+function addEqOpt(){
+  const l = document.getElementById('eq-mcopts');
+  if(l.children.length >= 6){ toast('❗ Maximum 6 lehetőség adható meg.'); return; }
+  const letters = ['A','B','C','D','E','F'];
+  const row = document.createElement('div'); row.className = 'opt-row';
+  row.innerHTML = `<input type="text" placeholder="${letters[l.children.length]}..."><button class="ok-btn" onclick="togEqOk(this)" title="Ez a helyes válasz">✓</button><button class="del-opt" onclick="rmEqOpt(this)" title="Törlés">✕</button>`;
+  l.appendChild(row);
+}
+function setEqTF(val, btn){
+  editQState.tfChoice = val;
+  document.querySelectorAll('#editq-options-area .tf-b').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function saveEditQ(){
+  const text = document.getElementById('editq-text').value.trim();
+  if(!text){ toast('❗ Írd be a kérdés szövegét!'); return; }
+  const exp  = document.getElementById('editq-exp').value.trim();
+  const type = editQState.type;
+  let q = {type, text, explanation:exp};
+
+  if(type === 'multiple'){
+    const rows = document.querySelectorAll('#eq-mcopts .opt-row');
+    const opts=[], cor=[];
+    rows.forEach(r=>{
+      const v = r.querySelector('input').value.trim();
+      if(v){ opts.push(v); if(r.querySelector('.ok-btn').classList.contains('on')) cor.push(opts.length-1); }
+    });
+    if(opts.length < 2){ toast('❗ Legalább 2 kitöltött válaszlehetőség kell!'); return; }
+    if(!cor.length){ toast('❗ Jelölj meg legalább egy helyes választ a ✓ gombbal!'); return; }
+    const isMulti = document.getElementById('eq-multi-toggle')?.checked || false;
+    q.options = opts; q.correct = cor; q.multiCorrect = isMulti;
+  } else if(type === 'truefalse'){
+    q.options = ['Igaz','Hamis'];
+    q.correct  = [editQState.tfChoice === 'true' ? 0 : 1];
+  } else {
+    const a = document.getElementById('eq-fillin').value.trim();
+    if(!a){ toast('❗ Add meg a helyes választ!'); return; }
+    q.correct_text = a;
+  }
+
+  const t = DB.tests.find(x=>x.id===editQState.testId);
+  if(!t.questions) t.questions = [];
+
+  if(editQState.qId){
+    const idx = t.questions.findIndex(x=>String(x.id)===String(editQState.qId));
+    if(idx>=0){ q.id = t.questions[idx].id; t.questions[idx] = q; }
+    DB.activity.push(`✏️ Kérdés szerkesztve: ${t.name}`);
+    toast('✅ Kérdés sikeresen mentve!');
+  } else {
+    q.id = Date.now()+Math.random();
+    t.questions.push(q);
+    DB.activity.push(`📝 Kérdés hozzáadva: ${t.name}`);
+    toast('✅ Kérdés hozzáadva!');
+  }
+  persist(); closeModal('modal-editq'); renderTests();
+}
+
+function delQ(tid, qid){
+  if(!confirm('Törlöd ezt a kérdést?')) return;
+  const t = DB.tests.find(x=>x.id===tid);
+  t.questions = t.questions.filter(q=>String(q.id)!==String(qid));
+  persist(); renderTests(); toast('Kérdés törölve.');
+}
+function toggleEdit(id){ editingTestId = editingTestId===id ? null : id; renderTests(); }
+
+function openNewTest(){
+  if(!DB.courses.length){ toast('❗ Előbb hozz létre legalább egy kurzust!'); return; }
+  document.getElementById('t-course').innerHTML = DB.courses.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  document.getElementById('t-infinite').checked = true;
+  document.getElementById('t-time').style.display = 'none';
+  document.getElementById('infinite-label').textContent = 'Nincs időkorlát (végtelen)';
+  document.getElementById('infinite-label').style.color = 'var(--green)';
+  document.getElementById('t-name').value = '';
+  showModal('modal-test');
+}
+function saveTest(){
+  const name = document.getElementById('t-name').value.trim();
+  if(!name){ toast('❗ Add meg a teszt nevét!'); return; }
+  const cid     = parseInt(document.getElementById('t-course').value);
+  const infinite = document.getElementById('t-infinite').checked;
+  const time    = parseInt(document.getElementById('t-time').value)||60;
+  DB.tests.push({id:Date.now(), name, courseId:cid, timeLimit:time, infinite, questions:[], createdBy:me.id});
+  DB.activity.push(`📋 Új teszt: ${name}`);
+  persist(); closeModal('modal-test'); renderTests(); renderDash(); toast('✅ Teszt létrehozva!');
+}
+function delTest(id){
+  if(!confirm('Biztosan törlöd a tesztet az összes kérdésével együtt?')) return;
+  DB.tests = DB.tests.filter(t=>t.id!==id);
+  if(editingTestId===id) editingTestId = null;
+  persist(); renderTests(); renderDash(); toast('Teszt törölve.');
+}
+
+// ══ TAKE TEST ══
+function renderTake(){
+  const tc = document.getElementById('take-content');
+  clearInterval(qTimer); qTimer = null;
+  if(playTest){ renderQuiz(tc); return; }
+  const avail = DB.tests.filter(t=>(t.questions||[]).length>0);
+  if(!avail.length){
+    tc.innerHTML = '<div class="empty"><div class="empty-icon">🎯</div><div class="empty-text">Nincs elérhető teszt.<br>Kérj a tanártól egy tesztet!</div></div>';
+    return;
+  }
+  tc.innerHTML = `<div class="page-header"><div class="page-title">Elérhető tesztek</div><div class="page-sub">Válassz egyet a kitöltéshez</div></div>` +
+  avail.map(t=>{
+    const c = DB.courses.find(x=>x.id===t.courseId);
+    const qc = (t.questions||[]).length;
+    return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+      <div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:6px">${t.name}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${c?`<span class="tag tag-gray">${c.name}</span>`:''}
+          <span class="tag tag-gray">${t.infinite?'⏾ Nincs korlát':(t.timeLimit||60)+' perc'}</span>
+          <span class="tag tag-gray">${qc} kérdés</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz(${t.id})" style="flex-shrink:0">▶ Indítás</button>
+    </div>`;
+  }).join('');
+}
+
+function startQuiz(tid){
+  const t = DB.tests.find(x=>x.id===tid);
+  playTest = t; pAnswers = {}; multiSelections = {};
+  playQs = [...t.questions].sort(()=>Math.random()-.5);
+  qInfinite = !!t.infinite;
+  qTimeLeft = (t.timeLimit||60)*60;
+  const te = document.getElementById('q-timer');
+  if(qInfinite){ te.textContent='⏾ Korlátlan'; te.className='timer infinite'; }
+  else{ updTimer(); qTimer=setInterval(()=>{qTimeLeft--;updTimer();if(qTimeLeft<=0){clearInterval(qTimer);submitQuiz();}},1000); }
+  document.getElementById('quiz-bar').classList.add('show');
+  document.getElementById('q-live').textContent = `0 / ${playQs.length}`;
+  renderQuiz(document.getElementById('take-content'));
+}
+function updTimer(){
+  if(qInfinite) return;
+  const m=String(Math.floor(qTimeLeft/60)).padStart(2,'0'), s=String(qTimeLeft%60).padStart(2,'0');
+  const el=document.getElementById('q-timer');
+  if(el){ el.textContent=`${m}:${s}`; el.className='timer'+(qTimeLeft<=60?' urg':''); }
+}
+function renderQuiz(tc){
+  const L=['A','B','C','D','E','F'];
+  tc.innerHTML = `<div style="font-weight:800;font-size:20px;letter-spacing:-.02em;margin-bottom:6px">${playTest.name}</div>
+  <div style="font-size:13px;color:var(--muted);margin-bottom:24px;display:flex;gap:10px;flex-wrap:wrap">
+    <span>${playQs.length} kérdés</span>
+    <span>·</span>
+    <span>${playTest.infinite?'Nincs időkorlát':(playTest.timeLimit||60)+' perc'}</span>
+  </div>` +
+  playQs.map((q,i)=>{
+    let body='';
+    if(q.type==='multiple'){
+      if(q.multiCorrect){
+        // Checkbox-style multi-select
+        body=`<div style="font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-bd);border-radius:7px;padding:5px 10px;margin-bottom:10px;display:inline-block">☑ Több helyes válasz is lehetséges — jelölj meg mindet!</div>
+        <div class="pq-opts">${(q.options||[]).map((o,j)=>`<div class="pq-opt pq-multi" onclick="toggleMulti(this,${i},${j})" data-idx="${j}"><div class="pq-let pq-checkbox" id="pcb${i}_${j}">☐</div><span>${o}</span></div>`).join('')}</div>
+        <button class="btn btn-sm btn-primary" style="margin-top:10px" onclick="checkMulti(${i})">Ellenőrzés</button>`;
+      } else {
+        body=`<div class="pq-opts">${(q.options||[]).map((o,j)=>`<div class="pq-opt" onclick="selOpt(this,${i},${j})"><div class="pq-let">${L[j]}</div><span>${o}</span></div>`).join('')}</div>`;
+      }
+    } else if(q.type==='truefalse'){
+      body=`<div class="tf-row"><button class="tf-b" onclick="selTF(this,${i},0)">✅ Igaz</button><button class="tf-b" onclick="selTF(this,${i},1)">❌ Hamis</button></div>`;
+    } else {
+      body=`<div class="fill-row"><input type="text" placeholder="Írd be a választ..." id="fi${i}" onkeydown="if(event.key==='Enter')chkFill(${i})"><button class="btn btn-sm btn-primary" onclick="chkFill(${i})">Ellenőrzés</button></div>`;
+    }
+    return `<div class="pq-card" id="pc${i}" style="animation-delay:${i*0.02}s">
+      <div class="pq-header">
+        <div class="pq-num">${i+1}</div>
+        <div class="pq-q">${q.text}</div>
+      </div>
+      ${body}
+      <div class="pq-feedback" id="fb${i}"></div>
+    </div>`;
+  }).join('');
+}
+// Multi-correct selections: qIdx -> Set of selected indices
+let multiSelections = {};
+
+function toggleMulti(el, qi, oi){
+  const card = document.getElementById('pc'+qi);
+  if(card.dataset.answered) return;
+  if(!multiSelections[qi]) multiSelections[qi] = new Set();
+  const s = multiSelections[qi];
+  if(s.has(oi)){ s.delete(oi); el.classList.remove('sel'); document.getElementById(`pcb${qi}_${oi}`).textContent='☐'; }
+  else { s.add(oi); el.classList.add('sel'); document.getElementById(`pcb${qi}_${oi}`).textContent='☑'; }
+}
+
+function checkMulti(qi){
+  const card = document.getElementById('pc'+qi);
+  if(card.dataset.answered) return;
+  card.dataset.answered = '1';
+  const q = playQs[qi];
+  const selected = multiSelections[qi] ? [...multiSelections[qi]] : [];
+  const correct  = q.correct || [];
+  const isOk = selected.length===correct.length && correct.every(c=>selected.includes(c));
+
+  // Mark each option
+  card.querySelectorAll('.pq-multi').forEach((opt, j)=>{
+    const idx = parseInt(opt.dataset.idx);
+    const cb  = document.getElementById(`pcb${qi}_${idx}`);
+    const wasSel = (multiSelections[qi]||new Set()).has(idx);
+    const isCorrect = correct.includes(idx);
+    if(isCorrect && wasSel){ opt.className='pq-opt pq-multi ck'; cb.textContent='✓'; }
+    else if(isCorrect && !wasSel){ opt.className='pq-opt pq-multi ck'; cb.textContent='✓'; opt.style.opacity='.7'; }
+    else if(!isCorrect && wasSel){ opt.className='pq-opt pq-multi wk'; cb.textContent='✕'; }
+    else { opt.style.opacity='.5'; }
+  });
+
+  // Disable check button
+  card.querySelectorAll('button').forEach(b=>b.disabled=true);
+  card.className = 'pq-card '+(isOk?'ok':'no');
+  pAnswers[qi] = selected;
+  showFb(qi, isOk, isOk ? q.explanation : `Helyes válasz(ok): ${correct.map(c=>(q.options||[])[c]).join(', ')}${q.explanation?' — '+q.explanation:''}`);
+  updLS();
+}
+
+function selOpt(el,qi,oi){
+  const card=document.getElementById('pc'+qi);
+  card.querySelectorAll('.pq-opt').forEach(o=>o.classList.remove('sel','ck','wk'));
+  el.classList.add('sel'); pAnswers[qi]=oi;
+  const q=playQs[qi], ok=(q.correct||[]).includes(oi);
+  if(ok){ el.classList.add('ck'); card.className='pq-card ok'; }
+  else{ el.classList.add('wk'); card.className='pq-card no'; card.querySelectorAll('.pq-opt').forEach((o,j)=>{ if((q.correct||[]).includes(j)) o.classList.add('ck'); }); }
+  showFb(qi,ok,q.explanation); updLS();
+}
+function selTF(el,qi,oi){
+  const card=document.getElementById('pc'+qi);
+  card.querySelectorAll('.tf-b').forEach(b=>b.className='tf-b');
+  el.classList.add('sel'); pAnswers[qi]=oi;
+  const q=playQs[qi], ok=(q.correct||[]).includes(oi);
+  card.className='pq-card '+(ok?'ok':'no');
+  if(ok) el.classList.add('ck');
+  else{ el.classList.add('wk'); card.querySelectorAll('.tf-b')[(q.correct||[])[0]]?.classList.add('ck'); }
+  showFb(qi,ok,q.explanation); updLS();
+}
+function chkFill(qi){
+  const inp=document.getElementById('fi'+qi), q=playQs[qi];
+  if(!inp||inp.disabled) return;
+  const ok=inp.value.trim().toLowerCase()===(q.correct_text||'').toLowerCase();
+  inp.disabled=true; inp.className=ok?'correct-fill':'wrong-fill'; pAnswers[qi]=inp.value.trim();
+  document.getElementById('pc'+qi).className='pq-card '+(ok?'ok':'no');
+  showFb(qi,ok,ok?q.explanation:'Helyes válasz: '+(q.correct_text||'')+(q.explanation?' — '+q.explanation:''));
+  updLS();
+}
+function showFb(qi,ok,exp){
+  const fb=document.getElementById('fb'+qi); if(!fb) return;
+  fb.className='pq-feedback show '+(ok?'ok':'no');
+  fb.textContent=(ok?'✅ Helyes!':'❌ Helytelen!')+(exp?' — '+exp:'');
+}
+function updLS(){
+  let c=0;
+  playQs.forEach((q,i)=>{
+    const a=pAnswers[i]; if(a===undefined) return;
+    if(q.type==='truefalse'){ if((q.correct||[]).includes(a)) c++; }
+    else if(q.type==='multiple'){
+      if(q.multiCorrect){
+        // a is array of selected indices
+        const sel = Array.isArray(a) ? a : [];
+        const cor = q.correct||[];
+        if(sel.length===cor.length && cor.every(x=>sel.includes(x))) c++;
+      } else {
+        if((q.correct||[]).includes(a)) c++;
+      }
+    }
+    else if(q.type==='fillin'){ if(typeof a==='string'&&a.toLowerCase()===(q.correct_text||'').toLowerCase()) c++; }
+  });
+  document.getElementById('q-live').textContent=`${c} / ${playQs.length}`;
+}
+function submitQuiz(){
+  clearInterval(qTimer); qTimer=null;
+  let cor=0;
+  playQs.forEach((q,i)=>{
+    const a=pAnswers[i]; let ok=false;
+    if(q.type==='truefalse') ok=(q.correct||[]).includes(a);
+    else if(q.type==='multiple'){
+      if(q.multiCorrect){
+        const sel=Array.isArray(a)?a:[], cor=q.correct||[];
+        ok=sel.length===cor.length&&cor.every(x=>sel.includes(x));
+      } else { ok=(q.correct||[]).includes(a); }
+    }
+    else if(q.type==='fillin') ok=typeof a==='string'&&a.toLowerCase()===(q.correct_text||'').toLowerCase();
+    if(ok) cor++;
+  });
+  const tot=playQs.length, pct=tot?Math.round(cor/tot*100):0;
+  DB.results.push({id:Date.now(),userId:me.id,userName:me.name,testId:playTest.id,testName:playTest.name,score:cor,total:tot,pct,date:new Date().toLocaleDateString('hu-HU')});
+  DB.activity.push(`📊 ${me.name} beadta: ${playTest.name} — ${pct}%`);
+  persist();
+  document.getElementById('quiz-bar').classList.remove('show');
+  const emoji=pct===100?'🏆':pct>=80?'🥇':pct>=60?'🥈':'📚';
+  const sc=pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
+  const lid=playTest.id;
+  document.getElementById('take-content').innerHTML=`<div class="result-wrap">
+    <div class="result-emoji">${emoji}</div>
+    <div class="result-pct" style="color:${sc}">${pct}%</div>
+    <div class="result-cap">${pct===100?'Tökéletes eredmény!':pct>=80?'Kiváló teljesítmény!':pct>=60?'Szép munka, tovább így!':'Tanulj még és próbáld újra!'}</div>
+    <div class="result-stats">
+      <div class="rs"><div class="rs-n" style="color:var(--green)">${cor}</div><div class="rs-l">Helyes</div></div>
+      <div class="rs"><div class="rs-n" style="color:var(--red)">${tot-cor}</div><div class="rs-l">Hibás</div></div>
+      <div class="rs"><div class="rs-n">${tot}</div><div class="rs-l">Kérdés</div></div>
+    </div>
+    <div class="rev-section">
+      <div class="rev-label">Kérdések áttekintése</div>
+      ${playQs.map((q,i)=>{
+        const a=pAnswers[i]; let ok=false, at='Nem válaszolt';
+        if(q.type==='truefalse'){ ok=(q.correct||[]).includes(a); at=a!==undefined?(q.options||[])[a]:'Nem válaszolt'; }
+        else if(q.type==='multiple'){
+          if(q.multiCorrect){
+            const sel=Array.isArray(a)?a:[], cor=q.correct||[];
+            ok=sel.length===cor.length&&cor.every(x=>sel.includes(x));
+            at=sel.length?sel.map(j=>(q.options||[])[j]).join(', '):'Nem válaszolt';
+          } else { ok=(q.correct||[]).includes(a); at=a!==undefined?(q.options||[])[a]:'Nem válaszolt'; }
+        }
+        else if(q.type==='fillin'){ ok=typeof a==='string'&&a.toLowerCase()===(q.correct_text||'').toLowerCase(); at=a||'Nem válaszolt'; }
+        const correctText = q.type==='fillin' ? q.correct_text : (q.correct||[]).map(j=>(q.options||[])[j]).join(', ');
+        return `<div class="rev-item">
+          <div class="rev-icon">${ok?'✅':'❌'}</div>
+          <div style="min-width:0;flex:1">
+            <div class="rev-q">${q.type==='multiple'&&q.multiCorrect?'<span style="font-size:10px;background:var(--accent-bg);color:var(--accent);border-radius:4px;padding:1px 6px;margin-right:6px">☑ többes</span>':''}${q.text}</div>
+            <div class="rev-a">Válaszod: <strong>${at}</strong>${!ok?` → Helyes: <strong>${correctText}</strong>`:''}</div>
+            ${!ok&&q.explanation?`<div class="rev-tip">💡 ${q.explanation}</div>`:''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn btn-primary" onclick="startQuiz(${lid})">🔄 Újra kitöltöm</button>
+      <button class="btn" onclick="playTest=null;nav('take',document.getElementById('nav-take'))">← Vissza a tesztekhez</button>
+    </div>
+  </div>`;
+  playTest=null;
+}
+
+// ══ GRADES ══
+function renderGrades(){
+  const gc=document.getElementById('grades-content');
+  const mine=me.role==='student'?DB.results.filter(r=>r.userId===me.id):DB.results;
+  if(!mine.length){ gc.innerHTML='<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">Még nincs beadott teszt.</div></div>'; return; }
+  gc.innerHTML=`<div class="table-wrap"><table>
+    <thead><tr><th>Tanuló</th><th>Teszt neve</th><th>Eredmény</th><th>Pont</th><th>Dátum</th></tr></thead>
+    <tbody>${mine.map(r=>`<tr>
+      <td><strong>${r.userName}</strong></td>
+      <td>${r.testName}</td>
+      <td><span class="tag ${r.pct>=80?'tag-green':r.pct>=60?'tag-amber':'tag-red'}">${r.pct}%</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:13px">${r.score} / ${r.total}</td>
+      <td style="color:var(--muted)">${r.date}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+// ══ TOAST ══
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ── INIT ──
+renderDash();
+</script>
+</body>
+</html>

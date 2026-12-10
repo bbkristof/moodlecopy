@@ -4,6 +4,9 @@
   "description": "MoodleCopy — kvíz/teszt platform valódi backenddel és AI teszt generálással",
   "type": "commonjs",
   "main": "server.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"

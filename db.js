@@ -77,6 +77,11 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 `);
 
+// ── Migration: add status column if not exists ──
+try {
+  db.prepare("ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'active'").run();
+} catch (e) { /* már létezik */ }
+
 // ── Seed default admin (admin@admin.hu / admin) ──
 const userCount = db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
 if (userCount === 0) {

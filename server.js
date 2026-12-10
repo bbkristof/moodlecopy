@@ -156,12 +156,29 @@ function requireRole(...roles) {
   };
 }
 
+app.post('/api/auth/register', (req, res) => {
+  const name     = String(req.body.name     || '').trim();
+  const email    = String(req.body.email    || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+  if (!name || !email || !password) return res.status(400).json({ error: 'Tölts ki minden mezőt.' });
+  if (password.length < 6) return res.status(400).json({ error: 'A jelszó legalább 6 karakter legyen.' });
+  if (db.prepare('SELECT 1 FROM users WHERE lower(email) = ?').get(email))
+    return res.status(409).json({ error: 'Ez az email cím már foglalt.' });
+  db.prepare('INSERT INTO users (name, email, pass_hash, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
+    name, email, bcrypt.hashSync(password, 10), 'student', 'pending', Date.now()
+  );
+  logActivity(`📝 Új regisztrációs kérelem: ${name}`);
+  res.json({ ok: true });
+});
+
 app.post('/api/auth/login', (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   const u = db.prepare('SELECT * FROM users WHERE lower(email) = ?').get(email);
   if (!u || !bcrypt.compareSync(password, u.pass_hash))
     return res.status(401).json({ error: 'Hibás email vagy jelszó.' });
+  if (u.status === 'pending')
+    return res.status(403).json({ error: 'A fiókod még nem lett jóváhagyva. Várj az admin visszajelzésére!' });
   const token = crypto.randomBytes(32).toString('hex');
   db.prepare('INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)').run(token, u.id, Date.now());
   res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 30 * 24 * 3600 * 1000 });
@@ -206,11 +223,14 @@ app.get('/api/state', requireAuth, (req, res) => {
     pct: r.pct,
     date: new Date(r.created_at).toLocaleDateString('hu-HU'),
   }));
-  const users = isStaff ? db.prepare('SELECT * FROM users ORDER BY id').all().map(publicUser) : [];
+  const users = isStaff ? db.prepare("SELECT * FROM users WHERE status = 'active' ORDER BY id").all().map(publicUser) : [];
+  const pendingUsers = me.role === 'admin'
+    ? db.prepare("SELECT * FROM users WHERE status = 'pending' ORDER BY id").all().map(publicUser)
+    : [];
   const activity = isStaff
     ? db.prepare('SELECT message FROM activity ORDER BY id DESC LIMIT 20').all().map((a) => a.message)
     : [];
-  res.json({ me: publicUser(me), courses, tests, results, users, activity, aiModel: MODEL });
+  res.json({ me: publicUser(me), courses, tests, results, users, pendingUsers, activity, aiModel: MODEL });
 });
 
 // ─────────────────────────── users (admin) ───────────────────────────
@@ -227,6 +247,16 @@ app.post('/api/users', requireAuth, requireRole('admin'), (req, res) => {
     name, email, bcrypt.hashSync(password, 10), role, Date.now()
   );
   logActivity(`✅ Új felhasználó: ${name} (${role})`);
+  res.json({ ok: true });
+});
+
+app.post('/api/users/:id/approve', requireAuth, requireRole('admin'), (req, res) => {
+  const id = Number(req.params.id);
+  const u = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+  if (!u) return res.status(404).json({ error: 'Nincs ilyen felhasználó.' });
+  if (u.status !== 'pending') return res.status(400).json({ error: 'Ez a felhasználó már aktív.' });
+  db.prepare("UPDATE users SET status = 'active' WHERE id = ?").run(id);
+  logActivity(`✅ Felhasználó jóváhagyva: ${u.name}`);
   res.json({ ok: true });
 });
 

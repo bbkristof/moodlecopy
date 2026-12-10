@@ -718,14 +718,45 @@ body.pre-auth .topbar, body.pre-auth .layout, body.pre-auth .quiz-bar { display:
 <div class="auth-overlay" id="auth-overlay">
   <div class="auth-card">
     <div class="auth-logo">📚 <span class="logo-text" style="color:var(--text)">Moodle</span><span class="logo-dot">Copy</span></div>
-    <div class="auth-sub">Jelentkezz be a folytatáshoz</div>
-    <form id="login-form" onsubmit="return login(event)">
-      <div class="field"><label>Email</label><input type="email" id="login-email" autocomplete="username" placeholder="admin@admin.hu"></div>
-      <div class="field"><label>Jelszó</label><input type="password" id="login-pass" autocomplete="current-password" placeholder="••••••"></div>
-      <div class="auth-err" id="login-err"></div>
-      <button class="btn btn-primary" id="login-btn" type="submit" style="width:100%">Bejelentkezés</button>
-    </form>
-    <div class="auth-hint">Alap admin: <code>admin@admin.hu</code> / <code>admin</code></div>
+
+    <!-- LOGIN FORM -->
+    <div id="auth-login-panel">
+      <div class="auth-sub">Jelentkezz be a folytatáshoz</div>
+      <form id="login-form" onsubmit="return login(event)">
+        <div class="field"><label>Email</label><input type="email" id="login-email" autocomplete="username" placeholder="pl. kovacs@email.hu"></div>
+        <div class="field"><label>Jelszó</label><input type="password" id="login-pass" autocomplete="current-password" placeholder="••••••"></div>
+        <div class="auth-err" id="login-err"></div>
+        <button class="btn btn-primary" id="login-btn" type="submit" style="width:100%">Bejelentkezés</button>
+      </form>
+      <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted)">
+        Még nincs fiókod?
+        <span onclick="showAuthPanel('register')" style="color:var(--accent);font-weight:600;cursor:pointer">Regisztrálj!</span>
+      </div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="auth-register-panel" style="display:none">
+      <div class="auth-sub">Hozz létre új fiókot</div>
+      <form id="register-form" onsubmit="return register(event)">
+        <div class="field"><label>Teljes név</label><input type="text" id="reg-name" placeholder="Pl. Kovács Anna"></div>
+        <div class="field"><label>Email cím</label><input type="email" id="reg-email" autocomplete="username" placeholder="pl. kovacs@email.hu"></div>
+        <div class="field"><label>Jelszó <span style="font-weight:400;text-transform:none;letter-spacing:0">(min. 6 karakter)</span></label><input type="password" id="reg-pass" autocomplete="new-password" placeholder="••••••"></div>
+        <div class="auth-err" id="reg-err"></div>
+        <button class="btn btn-primary" id="reg-btn" type="submit" style="width:100%">Regisztráció küldése</button>
+      </form>
+      <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted)">
+        Már van fiókod?
+        <span onclick="showAuthPanel('login')" style="color:var(--accent);font-weight:600;cursor:pointer">Bejelentkezés</span>
+      </div>
+    </div>
+
+    <!-- REGISTER SUCCESS -->
+    <div id="auth-register-ok" style="display:none;text-align:center;padding:12px 0">
+      <div style="font-size:48px;margin-bottom:12px">🎉</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px">Regisztráció elküldve!</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px">Az adminisztrátor hamarosan jóváhagyja a fiókodat.<br>Addig nem tudsz bejelentkezni.</div>
+      <button class="btn btn-primary" onclick="showAuthPanel('login')" style="width:100%">← Vissza a bejelentkezéshez</button>
+    </div>
   </div>
 </div>
 
@@ -816,6 +847,17 @@ body.pre-auth .topbar, body.pre-auth .layout, body.pre-auth .quiz-bar { display:
     <div class="page-sub">Felhasználók meghívása és szerepkör-kezelés</div>
   </div>
   <button class="btn btn-primary" onclick="showModal('modal-user')" style="margin-bottom:20px">+ Új felhasználó</button>
+
+  <!-- Pending registrations (admin only) -->
+  <div id="pending-users-section" style="display:none;margin-bottom:28px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div style="font-size:15px;font-weight:700">⏳ Jóváhagyásra váró regisztrációk</div>
+      <span class="tag tag-amber" id="pending-count">0</span>
+    </div>
+    <div class="table-wrap"><table id="pending-table"></table></div>
+  </div>
+
+  <div style="font-size:15px;font-weight:700;margin-bottom:12px">👥 Aktív felhasználók</div>
   <div class="table-wrap"><table id="user-table"></table></div>
 </div>
 
@@ -977,7 +1019,7 @@ body.pre-auth .topbar, body.pre-auth .layout, body.pre-auth .quiz-bar { display:
 // ══ STATE ══
 let me = null;
 let AI_MODEL = '';
-let DB = { courses: [], tests: [], results: [], users: [], activity: [] };
+let DB = { courses: [], tests: [], results: [], users: [], pendingUsers: [], activity: [] };
 let editingTestId = null;
 let editQState = { testId: null, qId: null, type: 'multiple', tfChoice: 'true' };
 let qTimer = null, qTimeLeft = 0, qInfinite = false;
@@ -995,6 +1037,15 @@ async function api(method, url, body) {
 }
 const val = id => document.getElementById(id).value;
 
+// ══ AUTH PANEL TOGGLE ══
+function showAuthPanel(panel) {
+  document.getElementById('auth-login-panel').style.display    = panel === 'login'    ? '' : 'none';
+  document.getElementById('auth-register-panel').style.display = panel === 'register' ? '' : 'none';
+  document.getElementById('auth-register-ok').style.display    = panel === 'ok'       ? '' : 'none';
+  if (panel === 'login') { document.getElementById('login-err').textContent = ''; document.getElementById('login-email').focus(); }
+  if (panel === 'register') { document.getElementById('reg-err').textContent = ''; document.getElementById('reg-name').focus(); }
+}
+
 // ══ AUTH ══
 async function login(e) {
   e.preventDefault();
@@ -1007,6 +1058,23 @@ async function login(e) {
   } catch (err) { errEl.textContent = err.message; btn.disabled = false; }
   return false;
 }
+async function register(e) {
+  e.preventDefault();
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const errEl = document.getElementById('reg-err'); errEl.textContent = '';
+  if (!name || !email || !pass) { errEl.textContent = 'Tölts ki minden mezőt!'; return false; }
+  if (pass.length < 6) { errEl.textContent = 'A jelszó legalább 6 karakter legyen!'; return false; }
+  const btn = document.getElementById('reg-btn'); btn.disabled = true; btn.textContent = 'Küldés...';
+  try {
+    await api('POST', '/api/auth/register', { name, email, password: pass });
+    showAuthPanel('ok');
+  } catch (err) { errEl.textContent = err.message; }
+  finally { btn.disabled = false; btn.textContent = 'Regisztráció küldése'; }
+  return false;
+}
+
 async function logout() {
   try { await api('POST', '/api/auth/logout'); } catch (e) {}
   location.reload();
@@ -1019,7 +1087,7 @@ async function initApp() {
 async function loadState() {
   const s = await api('GET', '/api/state');
   me = s.me;
-  DB.courses = s.courses; DB.tests = s.tests; DB.results = s.results; DB.users = s.users; DB.activity = s.activity;
+  DB.courses = s.courses; DB.tests = s.tests; DB.results = s.results; DB.users = s.users; DB.pendingUsers = s.pendingUsers || []; DB.activity = s.activity;
   AI_MODEL = s.aiModel || '';
   applyRole();
 }
@@ -1066,6 +1134,31 @@ function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').repla
 
 // ══ USERS ══
 function renderUsers() {
+  // Pending users section (admin only)
+  const pendingSection = document.getElementById('pending-users-section');
+  if (pendingSection) {
+    if (me.role === 'admin' && DB.pendingUsers.length) {
+      pendingSection.style.display = '';
+      document.getElementById('pending-count').textContent = DB.pendingUsers.length;
+      document.getElementById('pending-table').innerHTML =
+        '<thead><tr><th>Felhasználó</th><th>Email</th><th>Szerepkör</th><th></th></tr></thead><tbody>' +
+        DB.pendingUsers.map(u => `<tr>
+          <td><div style="display:flex;align-items:center;gap:10px">
+            <div class="avatar" style="width:32px;height:32px;font-size:13px;background:#d97706">${esc(u.name[0])}</div>
+            <div><div style="font-weight:600;font-size:13px">${esc(u.name)}</div></div>
+          </div></td>
+          <td style="color:var(--muted);font-size:13px">${esc(u.email)}</td>
+          <td><span class="tag tag-amber">Tanuló</span></td>
+          <td style="text-align:right;display:flex;gap:6px;justify-content:flex-end">
+            <button class="btn btn-success btn-xs" onclick="approveUser(${u.id})">✓ Jóváhagyás</button>
+            <button class="btn btn-danger btn-xs" onclick="rejectUser(${u.id})">✕ Elutasítás</button>
+          </td>
+        </tr>`).join('') + '</tbody>';
+    } else {
+      pendingSection.style.display = 'none';
+    }
+  }
+
   const t = document.getElementById('user-table');
   t.innerHTML = '<thead><tr><th>Felhasználó</th><th>Email</th><th>Szerepkör</th><th></th></tr></thead><tbody>' +
     DB.users.map(u => `<tr>
@@ -1077,6 +1170,22 @@ function renderUsers() {
     <td><span class="tag ${rt(u.role)}">${rl(u.role)}</span></td>
     <td style="text-align:right">${me.role === 'admin' && u.id !== me.id ? `<button class="btn btn-danger btn-xs" onclick="delUser(${u.id})">Törlés</button>` : ''}</td>
   </tr>`).join('') + '</tbody>';
+}
+
+async function approveUser(id) {
+  try {
+    await api('POST', '/api/users/' + id + '/approve');
+    await loadState(); renderUsers(); renderDash();
+    toast('✅ Felhasználó jóváhagyva!');
+  } catch (e) { toast('❗ ' + e.message); }
+}
+async function rejectUser(id) {
+  if (!confirm('Biztosan elutasítod és törlöd ezt a regisztrációs kérelmet?')) return;
+  try {
+    await api('DELETE', '/api/users/' + id);
+    await loadState(); renderUsers(); renderDash();
+    toast('Regisztráció elutasítva.');
+  } catch (e) { toast('❗ ' + e.message); }
 }
 
 function showModal(id) { document.getElementById(id).classList.add('show'); }

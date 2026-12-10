@@ -336,7 +336,10 @@ app.post('/api/tests/import', requireAuth, requireRole('admin', 'teacher'), (req
     const d = req.body || {};
     const raw = Array.isArray(d.questions) ? d.questions : [];
     if (!raw.length) return res.status(400).json({ error: 'Üres vagy hibás kérdéslista.' });
-    const questions = raw.map(validateQuestion);
+    const questions = raw.map((q, i) => {
+      try { return validateQuestion(q); }
+      catch (e) { e.message = `${i + 1}. kérdés: ${e.message}`; throw e; }
+    });
     const name = String(d.title || d.name || 'Importált teszt').trim();
     const courseId = ensureCourseId(Number(d.courseId));
     const testId = createTestTx(name, courseId, Math.max(1, parseInt(d.timeLimit, 10) || 60), !!d.infinite, req.user.id, questions);

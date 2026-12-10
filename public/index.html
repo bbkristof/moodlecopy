@@ -908,6 +908,39 @@ body.pre-auth .topbar, body.pre-auth .layout, body.pre-auth .quiz-bar { display:
   </div>
 </div>
 
+<!-- Import modal -->
+<div class="modal-overlay" id="modal-import">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div class="modal-title">📥 Teszt importálása</div>
+      <div class="modal-close" onclick="closeModal('modal-import')">✕</div>
+    </div>
+    <div class="field">
+      <label>1. Másold ki a promptot</label>
+      <div class="ai-hint" style="margin-top:0">Illeszd be a ChatGPT-be (vagy bármelyik AI-ba), a végére tedd a Word dokumentum szövegét, vagy csatold magát a Word fájlt.</div>
+      <textarea id="imp-prompt" readonly style="min-height:110px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)"></textarea>
+      <button class="btn btn-sm" id="imp-copy-btn" onclick="copyPrompt()" style="margin-top:8px">📋 Prompt másolása</button>
+    </div>
+    <div class="field">
+      <label>2. Illeszd be az AI válaszát</label>
+      <textarea id="imp-json" style="min-height:130px;font-family:'JetBrains Mono',monospace;font-size:12px" placeholder='{ "title": "...", "questions": [ ... ] }'></textarea>
+      <label class="btn btn-sm" style="display:inline-flex;cursor:pointer;position:relative;margin-top:8px;text-transform:none;letter-spacing:0;color:var(--text)">
+        📂 vagy JSON fájl választása
+        <input type="file" accept=".json,application/json" onchange="loadImportFile(this)" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%">
+      </label>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Teszt neve (opcionális)</label><input type="text" id="imp-name" placeholder="Alapból az AI által adott cím"></div>
+      <div class="field"><label>Kurzus</label><select id="imp-course"></select></div>
+    </div>
+    <div class="field"><label>Időkorlát (perc, üresen hagyva nincs korlát)</label><input type="number" id="imp-time" min="1" max="9999" placeholder="Nincs időkorlát"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-import')">Mégse</button>
+      <button class="btn btn-primary" id="imp-btn" onclick="doImport()">📥 Importálás</button>
+    </div>
+  </div>
+</div>
+
 <!-- Password modal -->
 <div class="modal-overlay" id="modal-password">
   <div class="modal">
@@ -1285,24 +1318,91 @@ function toggleInfinite() {
   document.getElementById('infinite-label').style.color = inf ? 'var(--green)' : 'var(--muted)';
 }
 
-// ══ JSON IMPORT ══
-function importJSON(input) {
+// ══ IMPORT (Word → AI → JSON) ══
+const IMPORT_PROMPT = `Alakítsd át az alább megadott tananyagot / kérdéssort egy kvíz JSON-né.
+
+SZABÁLYOK:
+- KIZÁRÓLAG a JSON-t add vissza egyetlen kódblokkban. Semmi magyarázat előtte vagy utána.
+- Ha a szövegben már vannak kérdések és válaszok, azokat használd szó szerint: ne találj ki újakat, ne hagyj ki egyet sem, és ne fogalmazd át őket.
+- Ha a szöveg csak tananyag (nincsenek benne kérdések), készíts belőle kérdéseket, kizárólag a szöveg tartalma alapján.
+- Ha a helyes válasz nincs megjelölve, a tananyag alapján döntsd el.
+- Kérdéstípusok:
+  - "multiple" = feleletválasztós. "options": a válaszlehetőségek (a betűjelek, pl. "a)", nélkül). "correct": a helyes válasz(ok) sorszáma 0-tól számolva, pl. [1] = a második lehetőség. Ha több helyes válasz van, mindet sorold fel, pl. [0, 2].
+  - "truefalse" = igaz/hamis. "options" mindig ["Igaz", "Hamis"]. "correct": [0] ha az állítás igaz, [1] ha hamis.
+  - "fillin" = kitöltős. "correct_text": a pontos helyes válasz, röviden (1-3 szó).
+- "explanation": egy rövid mondat, miért ez a helyes válasz, ha a szövegből kiderül; különben "".
+- Ha a válasz nagyon hosszú lenne, és nem fér ki egyben, jelezd, és folytasd a következő üzenetben ugyanebben a formátumban.
+
+PONTOSAN EZT A FORMÁTUMOT HASZNÁLD:
+{
+  "title": "A teszt címe",
+  "questions": [
+    { "type": "multiple", "text": "Kérdés szövege?", "options": ["Első", "Második", "Harmadik", "Negyedik"], "correct": [1], "explanation": "" },
+    { "type": "truefalse", "text": "Állítás.", "options": ["Igaz", "Hamis"], "correct": [0], "explanation": "" },
+    { "type": "fillin", "text": "Kérdés szövege?", "correct_text": "válasz", "explanation": "" }
+  ]
+}
+
+A TANANYAG:
+[Ide illeszd be a Word dokumentum szövegét, vagy csatold a fájlt]`;
+
+function openImport() {
+  document.getElementById('imp-prompt').value = IMPORT_PROMPT;
+  ['imp-json', 'imp-name', 'imp-time'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('imp-course').innerHTML = '<option value="">— Automatikus / első kurzus —</option>' +
+    DB.courses.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  showModal('modal-import');
+}
+async function copyPrompt() {
+  const ta = document.getElementById('imp-prompt');
+  try { await navigator.clipboard.writeText(IMPORT_PROMPT); }
+  catch (e) { ta.select(); document.execCommand('copy'); }
+  const btn = document.getElementById('imp-copy-btn');
+  btn.textContent = '✅ Kimásolva!';
+  setTimeout(() => { btn.textContent = '📋 Prompt másolása'; }, 2000);
+}
+function loadImportFile(input) {
   const file = input.files[0]; if (!file) return;
   const r = new FileReader();
-  r.onload = async e => {
-    try {
-      const d = JSON.parse(e.target.result);
-      if (!Array.isArray(d.questions) || !d.questions.length) { toast('❗ Hibás JSON vagy üres kérdéslista!'); input.value = ''; return; }
-      const res = await api('POST', '/api/tests/import', {
-        title: d.title || file.name.replace('.json', ''),
-        timeLimit: d.timeLimit, infinite: d.infinite, questions: d.questions
-      });
-      await loadState(); renderTests(); renderDash();
-      toast(`✅ ${res.count} kérdés importálva!`);
-    } catch (err) { toast('❗ ' + err.message); }
+  r.onload = e => {
+    document.getElementById('imp-json').value = e.target.result;
+    if (!val('imp-name').trim()) document.getElementById('imp-name').value = file.name.replace(/\.json$/i, '');
     input.value = '';
   };
   r.readAsText(file, 'UTF-8');
+}
+// AI chats often wrap the JSON in ```json fences or add a sentence around it.
+function parseImportText(raw) {
+  let s = String(raw || '').trim().replace(/```(?:json)?/gi, '').trim();
+  const firstObj = s.indexOf('{'), firstArr = s.indexOf('[');
+  const isArray = firstArr !== -1 && (firstObj === -1 || firstArr < firstObj);
+  const start = isArray ? firstArr : firstObj;
+  const end = isArray ? s.lastIndexOf(']') : s.lastIndexOf('}');
+  if (start === -1 || end <= start) throw new Error('Nem találtam JSON-t a beillesztett szövegben.');
+  let d;
+  try { d = JSON.parse(s.slice(start, end + 1)); }
+  catch (e) { throw new Error('A JSON hibás vagy csonka. Ha az AI válasza félbemaradt, kérd meg, hogy folytassa.'); }
+  if (Array.isArray(d)) d = { questions: d };
+  if (!Array.isArray(d.questions) || !d.questions.length) throw new Error('Nincs kérdés a JSON-ban.');
+  return d;
+}
+async function doImport() {
+  let d;
+  try { d = parseImportText(val('imp-json')); } catch (e) { toast('❗ ' + e.message); return; }
+  const minutes = parseInt(val('imp-time'), 10);
+  const btn = document.getElementById('imp-btn'); btn.disabled = true;
+  try {
+    const res = await api('POST', '/api/tests/import', {
+      title: val('imp-name').trim() || d.title || 'Importált teszt',
+      courseId: parseInt(val('imp-course'), 10) || undefined,
+      timeLimit: minutes > 0 ? minutes : 60,
+      infinite: !(minutes > 0),
+      questions: d.questions,
+    });
+    closeModal('modal-import'); await loadState(); renderTests(); renderDash();
+    toast(`✅ ${res.count} kérdés importálva!`);
+  } catch (e) { toast('❗ ' + e.message); }
+  finally { btn.disabled = false; }
 }
 
 // ══ AI GENERATION ══
@@ -1343,11 +1443,8 @@ function renderTests() {
   document.getElementById('test-actions').innerHTML = canEdit
     ? `<div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center">
         <button class="btn btn-primary" onclick="openNewTest()">+ Új teszt</button>
+        <button class="btn" onclick="openImport()">📥 Importálás (Word → AI → JSON)</button>
         <button class="btn" onclick="openAI()">🤖 AI generálás</button>
-        <label class="btn" style="cursor:pointer;position:relative">
-          📥 JSON importálás
-          <input type="file" accept=".json" onchange="importJSON(this)" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%">
-        </label>
       </div>` : '';
 
   const tl = document.getElementById('test-list');

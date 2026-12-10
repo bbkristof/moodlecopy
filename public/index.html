@@ -772,6 +772,7 @@ body.pre-auth .topbar, body.pre-auth .layout, body.pre-auth .quiz-bar { display:
       <span id="top-name">—</span>
       <span class="tag" id="top-role" style="font-size:10px"></span>
     </div>
+    <button class="btn btn-sm" onclick="openPassword()" title="Jelszó módosítása">🔑 Jelszó</button>
     <button class="btn btn-sm" onclick="logout()" title="Kijelentkezés">⎋ Kilépés</button>
   </div>
 </header>
@@ -903,6 +904,23 @@ body.pre-auth .topbar, body.pre-auth .layout, body.pre-auth .quiz-bar { display:
     <div class="modal-actions">
       <button class="btn" onclick="closeModal('modal-user')">Mégse</button>
       <button class="btn btn-primary" onclick="saveUser()">Felhasználó hozzáadása</button>
+    </div>
+  </div>
+</div>
+
+<!-- Password modal -->
+<div class="modal-overlay" id="modal-password">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🔑 Jelszó módosítása</div>
+      <div class="modal-close" onclick="closeModal('modal-password')">✕</div>
+    </div>
+    <div class="field"><label>Jelenlegi jelszó</label><input type="password" id="pw-current" autocomplete="current-password"></div>
+    <div class="field"><label>Új jelszó <span style="font-weight:400;text-transform:none;letter-spacing:0">(min. 6 karakter)</span></label><input type="password" id="pw-next" autocomplete="new-password"></div>
+    <div class="field"><label>Új jelszó még egyszer</label><input type="password" id="pw-next2" autocomplete="new-password"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-password')">Mégse</button>
+      <button class="btn btn-primary" onclick="savePassword()">Mentés</button>
     </div>
   </div>
 </div>
@@ -1073,6 +1091,23 @@ async function register(e) {
   } catch (err) { errEl.textContent = err.message; }
   finally { btn.disabled = false; btn.textContent = 'Regisztráció küldése'; }
   return false;
+}
+
+function openPassword() {
+  ['pw-current', 'pw-next', 'pw-next2'].forEach(id => document.getElementById(id).value = '');
+  showModal('modal-password');
+  document.getElementById('pw-current').focus();
+}
+async function savePassword() {
+  const current = val('pw-current'), next = val('pw-next'), next2 = val('pw-next2');
+  if (!current || !next) { toast('❗ Tölts ki minden mezőt!'); return; }
+  if (next.length < 6) { toast('❗ Az új jelszó legalább 6 karakter legyen!'); return; }
+  if (next !== next2) { toast('❗ A két új jelszó nem egyezik!'); return; }
+  try {
+    await api('POST', '/api/auth/password', { current, next });
+    closeModal('modal-password');
+    toast('✅ Jelszó módosítva!');
+  } catch (e) { toast('❗ ' + e.message); }
 }
 
 async function logout() {

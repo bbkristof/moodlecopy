@@ -192,6 +192,18 @@ app.post('/api/auth/logout', (req, res) => {
   res.json({ ok: true });
 });
 
+app.post('/api/auth/password', requireAuth, (req, res) => {
+  const current = String(req.body.current || '');
+  const next = String(req.body.next || '');
+  if (!bcrypt.compareSync(current, req.user.pass_hash))
+    return res.status(400).json({ error: 'A jelenlegi jelszó hibás.' });
+  if (next.length < 6) return res.status(400).json({ error: 'Az új jelszó legalább 6 karakter legyen.' });
+  db.prepare('UPDATE users SET pass_hash = ? WHERE id = ?').run(bcrypt.hashSync(next, 10), req.user.id);
+  // Log out every other device that was signed in with the old password.
+  db.prepare('DELETE FROM sessions WHERE user_id = ? AND token != ?').run(req.user.id, req.cookies[COOKIE]);
+  res.json({ ok: true });
+});
+
 app.get('/api/auth/me', (req, res) => {
   const u = currentUser(req);
   if (!u) return res.status(401).json({ error: 'Nincs bejelentkezve.' });

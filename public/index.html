@@ -821,6 +821,10 @@ body.pre-auth .topbar, body.pre-auth .layout, body.pre-auth .quiz-bar { display:
     <div class="page-title">Üdvözlünk, <span id="dash-uname">—</span>! 👋</div>
     <div class="page-sub" id="dash-role">—</div>
   </div>
+  <div id="storage-warn" style="display:none;background:#fdecec;border:1px solid #f3b4b4;color:#a12626;border-radius:12px;padding:14px 16px;margin-bottom:20px;font-size:14px;line-height:1.5">
+    <b>⚠ Nincs tartós tárhely!</b> Minden frissítésnél (deploy) törlődik az adatbázis: a jelszavak, fiókok, tesztek és eredmények.
+    Railway-en csatolj egy Volume-ot ehhez a szolgáltatáshoz (Mount path: <code>/app/data</code>), majd telepítsd újra.
+  </div>
   <div class="stats-grid">
     <div class="stat"><div class="stat-n" id="s-users">0</div><div class="stat-l">Felhasználó</div></div>
     <div class="stat"><div class="stat-n" id="s-courses">0</div><div class="stat-l">Kurzus</div></div>
@@ -1181,6 +1185,7 @@ async function loadState() {
   me = s.me;
   DB.courses = s.courses; DB.tests = s.tests; DB.results = s.results; DB.users = s.users; DB.pendingUsers = s.pendingUsers || []; DB.activity = s.activity;
   DB.progress = s.progress || [];
+  DB.storage = s.storage || null;
   AI_MODEL = s.aiModel || '';
   applyRole();
 }
@@ -1210,6 +1215,7 @@ function nav(page, el) {
 function renderDash() {
   document.getElementById('dash-uname').textContent = me.name;
   document.getElementById('dash-role').textContent = { admin: 'Rendszergazda nézet', teacher: 'Tanár nézet', student: 'Tanuló nézet' }[me.role];
+  document.getElementById('storage-warn').style.display = DB.storage && !DB.storage.persistent ? 'block' : 'none';
   document.getElementById('s-users').textContent = DB.users.length || (me.role === 'student' ? '—' : 0);
   document.getElementById('s-courses').textContent = DB.courses.length;
   document.getElementById('s-tests').textContent = DB.tests.length;

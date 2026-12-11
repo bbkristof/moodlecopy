@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const express = require('express');
 const cookieParser = require('cookie-parser');
 
-const { db, bcrypt, logActivity } = require('./db');
+const { db, bcrypt, logActivity, storage } = require('./db');
 const { generateQuestions, MODEL } = require('./ai');
 
 const app = express();
@@ -255,7 +255,8 @@ app.get('/api/state', requireAuth, (req, res) => {
   const activity = isStaff
     ? db.prepare('SELECT message FROM activity ORDER BY id DESC LIMIT 20').all().map((a) => a.message)
     : [];
-  res.json({ me: publicUser(me), courses, tests, results, progress, users, pendingUsers, activity, aiModel: MODEL });
+  const storageInfo = me.role === 'admin' ? storage : undefined;
+  res.json({ me: publicUser(me), courses, tests, results, progress, users, pendingUsers, activity, aiModel: MODEL, storage: storageInfo });
 });
 
 // ─────────────────────────── users (admin) ───────────────────────────

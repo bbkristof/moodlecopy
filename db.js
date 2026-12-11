@@ -5,10 +5,17 @@ const fs = require('fs');
 const Database = require('better-sqlite3');
 const bcrypt = require('bcryptjs');
 
-const DATA_DIR = path.join(__dirname, 'data');
+// On Railway, write to the attached volume (Railway sets RAILWAY_VOLUME_MOUNT_PATH for it).
+// Without a volume the container disk is wiped on every deploy, so we flag that as non-persistent.
+const onRailway = !!process.env.RAILWAY_PROJECT_ID;
+const DATA_DIR = process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(__dirname, 'data');
+const persistent = !onRailway || !!process.env.DATA_DIR || !!process.env.RAILWAY_VOLUME_MOUNT_PATH;
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
-const db = new Database(path.join(DATA_DIR, 'moodlecopy.db'));
+const DB_FILE = path.join(DATA_DIR, 'moodlecopy.db');
+const freshDb = !fs.existsSync(DB_FILE);
+const db = new Database(DB_FILE);
+console.log(`[db] ${DB_FILE} | ${freshDb ? 'ÚJ, üres adatbázis' : 'meglévő adatbázis'} | tartós tárhely: ${persistent ? 'igen' : 'NEM'}`);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
@@ -109,4 +116,6 @@ function logActivity(message) {
   ).run();
 }
 
-module.exports = { db, bcrypt, logActivity };
+const storage = { persistent, path: DATA_DIR };
+
+module.exports = { db, bcrypt, logActivity, storage };

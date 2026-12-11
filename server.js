@@ -221,9 +221,10 @@ app.get('/api/state', requireAuth, (req, res) => {
     desc: c.description,
   }));
   const tests = db.prepare('SELECT * FROM tests ORDER BY id').all().map(serializeTest);
+  const numbered = `SELECT *, ROW_NUMBER() OVER (PARTITION BY user_id, test_id ORDER BY id) AS attempt FROM results`;
   const results = (isStaff
-    ? db.prepare('SELECT * FROM results ORDER BY id DESC').all()
-    : db.prepare('SELECT * FROM results WHERE user_id = ? ORDER BY id DESC').all(me.id)
+    ? db.prepare(`${numbered} ORDER BY id DESC`).all()
+    : db.prepare(`SELECT * FROM (${numbered}) WHERE user_id = ? ORDER BY id DESC`).all(me.id)
   ).map((r) => ({
     id: r.id,
     userId: r.user_id,
@@ -233,8 +234,13 @@ app.get('/api/state', requireAuth, (req, res) => {
     score: r.score,
     total: r.total,
     pct: r.pct,
-    date: new Date(r.created_at).toLocaleDateString('hu-HU'),
+    attempt: r.attempt,
+    ts: r.created_at,
   }));
+  const progress = db.prepare('SELECT test_id, data, updated_at FROM progress WHERE user_id = ?').all(me.id).map((p) => {
+    const d = JSON.parse(p.data);
+    return { testId: p.test_id, answered: Object.keys(d.answers || {}).length, total: (d.order || []).length, updatedAt: p.updated_at };
+  });
   const users = isStaff ? db.prepare("SELECT * FROM users WHERE status = 'active' ORDER BY id").all().map(publicUser) : [];
   const pendingUsers = me.role === 'admin'
     ? db.prepare("SELECT * FROM users WHERE status = 'pending' ORDER BY id").all().map(publicUser)
@@ -242,7 +248,7 @@ app.get('/api/state', requireAuth, (req, res) => {
   const activity = isStaff
     ? db.prepare('SELECT message FROM activity ORDER BY id DESC LIMIT 20').all().map((a) => a.message)
     : [];
-  res.json({ me: publicUser(me), courses, tests, results, users, pendingUsers, activity, aiModel: MODEL });
+  res.json({ me: publicUser(me), courses, tests, results, progress, users, pendingUsers, activity, aiModel: MODEL });
 });
 
 // ─────────────────────────── users (admin) ───────────────────────────
@@ -401,8 +407,35 @@ app.post('/api/results', requireAuth, (req, res) => {
   db.prepare(
     'INSERT INTO results (user_id, user_name, test_id, test_name, score, total, pct, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
   ).run(req.user.id, req.user.name, testId, t.name, score, total, pct, Date.now());
+  db.prepare('DELETE FROM progress WHERE user_id = ? AND test_id = ?').run(req.user.id, testId);
   logActivity(`📊 ${req.user.name} beadta: ${t.name} — ${pct}%`);
   res.json({ ok: true, pct, score, total });
+});
+
+// ─────────────────────────── quiz progress (resume later) ───────────────────────────
+
+app.get('/api/progress/:testId', requireAuth, (req, res) => {
+  const row = db.prepare('SELECT data FROM progress WHERE user_id = ? AND test_id = ?').get(req.user.id, Number(req.params.testId));
+  res.json({ progress: row ? JSON.parse(row.data) : null });
+});
+
+app.put('/api/progress/:testId', requireAuth, (req, res) => {
+  const testId = Number(req.params.testId);
+  if (!db.prepare('SELECT 1 FROM tests WHERE id = ?').get(testId)) return res.status(404).json({ error: 'Nincs ilyen teszt.' });
+  const b = req.body || {};
+  const order = (Array.isArray(b.order) ? b.order : []).map(Number).filter(Number.isInteger);
+  const answers = b.answers && typeof b.answers === 'object' && !Array.isArray(b.answers) ? b.answers : {};
+  const timeLeft = b.timeLeft == null ? null : Math.max(0, parseInt(b.timeLeft, 10) || 0);
+  db.prepare(`
+    INSERT INTO progress (user_id, test_id, data, updated_at) VALUES (?, ?, ?, ?)
+    ON CONFLICT(user_id, test_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at
+  `).run(req.user.id, testId, JSON.stringify({ order, answers, timeLeft }), Date.now());
+  res.json({ ok: true });
+});
+
+app.delete('/api/progress/:testId', requireAuth, (req, res) => {
+  db.prepare('DELETE FROM progress WHERE user_id = ? AND test_id = ?').run(req.user.id, Number(req.params.testId));
+  res.json({ ok: true });
 });
 
 // ─────────────────────────── AI generation ───────────────────────────

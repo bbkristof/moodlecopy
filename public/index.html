@@ -878,7 +878,8 @@ body.pre-auth .topbar, body.pre-auth .layout, body.pre-auth .quiz-bar { display:
   </div>
   <div style="display:flex;align-items:center;gap:12px">
     <div class="tag tag-blue" id="q-live" style="font-size:13px;padding:5px 14px">0 / 0</div>
-    <button class="btn btn-primary" onclick="submitQuiz()">✓ Teszt beadása</button>
+    <button class="btn" onclick="pauseQuiz()" title="Elmenti, hol tartasz, és később folytathatod">⏸ Szünet</button>
+    <button class="btn btn-primary" onclick="submitQuiz(false)">✓ Teszt beadása</button>
   </div>
 </div>
 
@@ -1070,7 +1071,8 @@ body.pre-auth .topbar, body.pre-auth .layout, body.pre-auth .quiz-bar { display:
 // ══ STATE ══
 let me = null;
 let AI_MODEL = '';
-let DB = { courses: [], tests: [], results: [], users: [], pendingUsers: [], activity: [] };
+let DB = { courses: [], tests: [], results: [], progress: [], users: [], pendingUsers: [], activity: [] };
+let restoring = false, saveTimer = null;
 let editingTestId = null;
 let editQState = { testId: null, qId: null, type: 'multiple', tfChoice: 'true' };
 let qTimer = null, qTimeLeft = 0, qInfinite = false;
@@ -1144,6 +1146,7 @@ async function savePassword() {
 }
 
 async function logout() {
+  await flushProgress();
   try { await api('POST', '/api/auth/logout'); } catch (e) {}
   location.reload();
 }
@@ -1156,6 +1159,7 @@ async function loadState() {
   const s = await api('GET', '/api/state');
   me = s.me;
   DB.courses = s.courses; DB.tests = s.tests; DB.results = s.results; DB.users = s.users; DB.pendingUsers = s.pendingUsers || []; DB.activity = s.activity;
+  DB.progress = s.progress || [];
   AI_MODEL = s.aiModel || '';
   applyRole();
 }
@@ -1164,10 +1168,10 @@ function applyRole() {
   document.getElementById('top-av').style.background = rc(me.role);
   document.getElementById('top-name').textContent = me.name;
   const tr = document.getElementById('top-role'); tr.textContent = rl(me.role); tr.className = 'tag ' + rt(me.role);
-  const isAdmin = me.role === 'admin', isStudent = me.role === 'student';
+  const isAdmin = me.role === 'admin';
   document.getElementById('nav-users').style.display = isAdmin ? 'flex' : 'none';
   document.getElementById('nav-admin-label').style.display = isAdmin ? 'block' : 'none';
-  document.getElementById('nav-take').style.display = isStudent ? 'flex' : 'none';
+  document.getElementById('nav-take').style.display = 'flex';
 }
 
 // ══ NAV ══
@@ -1176,7 +1180,7 @@ function nav(page, el) {
   if (el) el.classList.add('active');
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
-  if (page !== 'take') { clearInterval(qTimer); document.getElementById('quiz-bar').classList.remove('show'); }
+  if (page !== 'take' && playTest) stopQuiz();
   const renders = { dashboard: renderDash, courses: renderCourses, tests: renderTests, users: renderUsers, grades: renderGrades, take: renderTake };
   if (renders[page]) renders[page]();
 }
@@ -1690,46 +1694,169 @@ async function delTest(id) {
 }
 
 // ══ TAKE TEST ══
+const fmtTs = ts => new Date(ts).toLocaleString('hu-HU', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+const pctTag = p => p >= 80 ? 'tag-green' : p >= 60 ? 'tag-amber' : 'tag-red';
+
 function renderTake() {
   const tc = document.getElementById('take-content');
-  clearInterval(qTimer); qTimer = null;
-  if (playTest) { renderQuiz(tc); return; }
+  if (playTest) stopQuiz();
   const avail = DB.tests.filter(t => (t.questions || []).length > 0);
   if (!avail.length) {
     tc.innerHTML = '<div class="empty"><div class="empty-icon">🎯</div><div class="empty-text">Nincs elérhető teszt.<br>Kérj a tanártól egy tesztet!</div></div>';
     return;
   }
-  tc.innerHTML = `<div class="page-header"><div class="page-title">Elérhető tesztek</div><div class="page-sub">Válassz egyet a kitöltéshez</div></div>` +
+  tc.innerHTML = `<div class="page-header"><div class="page-title">Elérhető tesztek</div><div class="page-sub">Válassz egyet a kitöltéshez. A félbehagyott teszteket bármikor folytathatod.</div></div>` +
     avail.map(t => {
       const c = DB.courses.find(x => x.id === t.courseId);
       const qc = (t.questions || []).length;
-      return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px">
-      <div>
-        <div style="font-weight:700;font-size:15px;margin-bottom:6px">${esc(t.name)}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          ${c ? `<span class="tag tag-gray">${esc(c.name)}</span>` : ''}
-          <span class="tag tag-gray">${t.infinite ? '⏾ Nincs korlát' : (t.timeLimit || 60) + ' perc'}</span>
-          <span class="tag tag-gray">${qc} kérdés</span>
+      const p = DB.progress.find(x => x.testId === t.id);
+      const attempts = DB.results.filter(r => r.userId === me.id && r.testId === t.id).sort((a, b) => a.attempt - b.attempt);
+      const buttons = p
+        ? `<button class="btn btn-primary" onclick="startQuiz(${t.id}, true)">▶ Folytatás (${p.answered}/${p.total})</button>
+           <button class="btn btn-sm" onclick="restartQuiz(${t.id})">↺ Újrakezdés</button>`
+        : `<button class="btn btn-primary" onclick="startQuiz(${t.id}, false)">▶ Indítás</button>`;
+      return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+        <div style="min-width:0">
+          <div style="font-weight:700;font-size:15px;margin-bottom:6px">${esc(t.name)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${c ? `<span class="tag tag-gray">${esc(c.name)}</span>` : ''}
+            <span class="tag tag-gray">${t.infinite ? '⏾ Nincs korlát' : (t.timeLimit || 60) + ' perc'}</span>
+            <span class="tag tag-gray">${qc} kérdés</span>
+            ${p ? `<span class="tag tag-amber">⏸ Félbehagyva: ${fmtTs(p.updatedAt)}</span>` : ''}
+          </div>
         </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-shrink:0">${buttons}</div>
       </div>
-      <button class="btn btn-primary" onclick="startQuiz(${t.id})" style="flex-shrink:0">▶ Indítás</button>
+      ${attempts.length ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Korábbi kitöltéseid</div>
+        ${attempts.map(r => `<div style="display:flex;align-items:center;gap:10px;font-size:13px;padding:3px 0">
+          <span style="font-weight:700;min-width:84px">${r.attempt}. kitöltés</span>
+          <span class="tag ${pctTag(r.pct)}">${r.pct}%</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px">${r.score} / ${r.total}</span>
+          <span style="color:var(--muted)">${fmtTs(r.ts)}</span>
+        </div>`).join('')}
+      </div>` : ''}
     </div>`;
     }).join('');
 }
 
-function startQuiz(tid) {
+function shuffled(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+async function startQuiz(tid, resume) {
   const t = DB.tests.find(x => x.id === tid);
+  let saved = null;
+  if (resume) {
+    try { saved = (await api('GET', '/api/progress/' + tid)).progress; } catch (e) { toast('❗ ' + e.message); return; }
+  } else {
+    try { await api('DELETE', '/api/progress/' + tid); } catch (e) {}
+  }
   playTest = t; pAnswers = {}; multiSelections = {};
-  playQs = [...t.questions].sort(() => Math.random() - .5);
   qInfinite = !!t.infinite;
   qTimeLeft = (t.timeLimit || 60) * 60;
+  if (saved) {
+    const byId = new Map(t.questions.map(q => [q.id, q]));
+    const kept = saved.order.filter(id => byId.has(id)).map(id => byId.get(id));
+    const added = shuffled(t.questions.filter(q => !saved.order.includes(q.id)));
+    playQs = [...kept, ...added];
+    if (!qInfinite && saved.timeLeft != null) qTimeLeft = saved.timeLeft;
+  } else {
+    playQs = shuffled(t.questions);
+  }
   const te = document.getElementById('q-timer');
+  clearInterval(qTimer); qTimer = null;
   if (qInfinite) { te.textContent = '⏾ Korlátlan'; te.className = 'timer infinite'; }
-  else { updTimer(); qTimer = setInterval(() => { qTimeLeft--; updTimer(); if (qTimeLeft <= 0) { clearInterval(qTimer); submitQuiz(); } }, 1000); }
+  else {
+    updTimer();
+    qTimer = setInterval(() => {
+      qTimeLeft--; updTimer();
+      if (qTimeLeft % 15 === 0) saveProgress();
+      if (qTimeLeft <= 0) { clearInterval(qTimer); submitQuiz(true); }
+    }, 1000);
+  }
   document.getElementById('quiz-bar').classList.add('show');
-  document.getElementById('q-live').textContent = `0 / ${playQs.length}`;
   renderQuiz(document.getElementById('take-content'));
+  if (saved) restoreAnswers(saved.answers || {});
+  updLS();
+  const firstOpen = playQs.findIndex((_, i) => pAnswers[i] === undefined);
+  if (firstOpen > 0) document.getElementById('pc' + firstOpen).scrollIntoView({ block: 'center' });
+  else window.scrollTo(0, 0);
+  if (!saved) saveProgress();
 }
+
+// Replays saved answers through the normal answer handlers so the cards show their checked state.
+function restoreAnswers(answers) {
+  restoring = true;
+  try {
+    playQs.forEach((q, i) => {
+      const a = answers[q.id];
+      if (a === undefined || a === null) return;
+      const card = document.getElementById('pc' + i);
+      if (q.type === 'multiple' && q.multiCorrect) {
+        multiSelections[i] = new Set(Array.isArray(a) ? a : []);
+        checkMulti(i);
+      } else if (q.type === 'multiple') {
+        const el = card.querySelectorAll('.pq-opt')[a];
+        if (el) selOpt(el, i, a);
+      } else if (q.type === 'truefalse') {
+        const el = card.querySelectorAll('.tf-b')[a];
+        if (el) selTF(el, i, a);
+      } else {
+        const inp = document.getElementById('fi' + i);
+        if (inp) { inp.value = String(a); chkFill(i); }
+      }
+    });
+  } finally { restoring = false; }
+}
+
+function progressPayload() {
+  const answers = {};
+  playQs.forEach((q, i) => { if (pAnswers[i] !== undefined) answers[q.id] = pAnswers[i]; });
+  // Keep the local list in sync so the test list shows "Folytatás" without a reload.
+  const entry = { testId: playTest.id, answered: Object.keys(answers).length, total: playQs.length, updatedAt: Date.now() };
+  DB.progress = DB.progress.filter(p => p.testId !== playTest.id).concat(entry);
+  return { order: playQs.map(q => q.id), answers, timeLeft: qInfinite ? null : qTimeLeft };
+}
+function saveProgress() {
+  if (!playTest || restoring) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    if (!playTest) return;
+    api('PUT', '/api/progress/' + playTest.id, progressPayload()).catch(() => toast('❗ A haladás mentése nem sikerült. Ellenőrizd a netkapcsolatot.'));
+  }, 400);
+}
+// keepalive lets the request finish even if the tab is being closed.
+function flushProgress() {
+  clearTimeout(saveTimer);
+  if (!playTest) return Promise.resolve();
+  return fetch('/api/progress/' + playTest.id, {
+    method: 'PUT', credentials: 'same-origin', keepalive: true,
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(progressPayload()),
+  }).catch(() => {});
+}
+function stopQuiz() {
+  const saved = flushProgress();
+  clearInterval(qTimer); qTimer = null;
+  playTest = null;
+  document.getElementById('quiz-bar').classList.remove('show');
+  return saved;
+}
+async function pauseQuiz() {
+  await stopQuiz();
+  await loadState();
+  renderTake();
+  window.scrollTo(0, 0);
+  toast('⏸ Elmentve, később innen folytathatod.');
+}
+async function restartQuiz(tid) {
+  if (!confirm('Elveszik a félbehagyott kitöltés, és elölről kezded. Biztos?')) return;
+  await startQuiz(tid, false);
+}
+window.addEventListener('beforeunload', () => { if (playTest) flushProgress(); });
 function updTimer() {
   if (qInfinite) return;
   const m = String(Math.floor(qTimeLeft / 60)).padStart(2, '0'), s = String(qTimeLeft % 60).padStart(2, '0');
@@ -1758,7 +1885,7 @@ function renderQuiz(tc) {
       } else {
         body = `<div class="fill-row"><input type="text" placeholder="Írd be a választ..." id="fi${i}" onkeydown="if(event.key==='Enter')chkFill(${i})"><button class="btn btn-sm btn-primary" onclick="chkFill(${i})">Ellenőrzés</button></div>`;
       }
-      return `<div class="pq-card" id="pc${i}" style="animation-delay:${i * 0.02}s">
+      return `<div class="pq-card" id="pc${i}" style="animation-delay:${Math.min(i, 10) * 0.02}s">
       <div class="pq-header"><div class="pq-num">${i + 1}</div><div class="pq-q">${esc(q.text)}</div></div>
       ${body}
       <div class="pq-feedback" id="fb${i}"></div>
@@ -1843,9 +1970,15 @@ function updLS() {
     }
     else if (q.type === 'fillin') { if (typeof a === 'string' && a.toLowerCase() === (q.correct_text || '').toLowerCase()) c++; }
   });
-  document.getElementById('q-live').textContent = `${c} / ${playQs.length}`;
+  const answered = playQs.filter((_, i) => pAnswers[i] !== undefined).length;
+  document.getElementById('q-live').textContent = `${answered} / ${playQs.length} kész · ✓ ${c}`;
+  saveProgress();
 }
-async function submitQuiz() {
+async function submitQuiz(auto) {
+  if (!playTest) return;
+  const open = playQs.filter((_, i) => pAnswers[i] === undefined).length;
+  if (!auto && open && !confirm(`Még ${open} kérdés megválaszolatlan, ezek hibásnak számítanak. Biztosan beadod?\n\n(Ha csak szünetet tartanál, használd a ⏸ Szünet gombot.)`)) return;
+  clearTimeout(saveTimer);
   clearInterval(qTimer); qTimer = null;
   let cor = 0;
   playQs.forEach((q, i) => {
@@ -1860,8 +1993,12 @@ async function submitQuiz() {
   });
   const tot = playQs.length, pct = tot ? Math.round(cor / tot * 100) : 0;
   const lid = playTest.id, lname = playTest.name;
+  playTest = null;
   try { await api('POST', '/api/results', { testId: lid, score: cor, total: tot }); } catch (e) { toast('❗ Eredmény mentése sikertelen: ' + e.message); }
-  loadState().catch(() => {});
+  await loadState().catch(() => {});
+  const mineHere = DB.results.filter(r => r.userId === me.id && r.testId === lid).sort((a, b) => a.attempt - b.attempt);
+  const attemptNo = mineHere.length ? mineHere[mineHere.length - 1].attempt : null;
+  const history = mineHere.slice(-6).map(r => `<span class="tag ${pctTag(r.pct)}" title="${esc(fmtTs(r.ts))}">${r.attempt}. — ${r.pct}%</span>`).join(' ');
   document.getElementById('quiz-bar').classList.remove('show');
   const emoji = pct === 100 ? '🏆' : pct >= 80 ? '🥇' : pct >= 60 ? '🥈' : '📚';
   const sc = pct >= 80 ? 'var(--green)' : pct >= 50 ? 'var(--amber)' : 'var(--red)';
@@ -1874,6 +2011,9 @@ async function submitQuiz() {
       <div class="rs"><div class="rs-n" style="color:var(--red)">${tot - cor}</div><div class="rs-l">Hibás</div></div>
       <div class="rs"><div class="rs-n">${tot}</div><div class="rs-l">Kérdés</div></div>
     </div>
+    ${attemptNo ? `<div style="margin:-12px 0 28px;font-size:13px;color:var(--muted)">
+      Ez volt a(z) <strong style="color:var(--text)">${attemptNo}. kitöltésed</strong>${mineHere.length > 1 ? `<div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${history}</div>` : ''}
+    </div>` : ''}
     <div class="rev-section">
       <div class="rev-label">Kérdések áttekintése</div>
       ${playQs.map((q, i) => {
@@ -1899,11 +2039,11 @@ async function submitQuiz() {
       }).join('')}
     </div>
     <div style="display:flex;gap:10px;justify-content:center">
-      <button class="btn btn-primary" onclick="startQuiz(${lid})">🔄 Újra kitöltöm</button>
-      <button class="btn" onclick="playTest=null;nav('take',document.getElementById('nav-take'))">← Vissza a tesztekhez</button>
+      <button class="btn btn-primary" onclick="startQuiz(${lid}, false)">🔄 Újra kitöltöm</button>
+      <button class="btn" onclick="nav('take',document.getElementById('nav-take'))">← Vissza a tesztekhez</button>
     </div>
   </div>`;
-  playTest = null;
+  window.scrollTo(0, 0);
 }
 
 // ══ GRADES ══
@@ -1912,13 +2052,14 @@ function renderGrades() {
   const mine = DB.results;
   if (!mine.length) { gc.innerHTML = '<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">Még nincs beadott teszt.</div></div>'; return; }
   gc.innerHTML = `<div class="table-wrap"><table>
-    <thead><tr><th>Tanuló</th><th>Teszt neve</th><th>Eredmény</th><th>Pont</th><th>Dátum</th></tr></thead>
+    <thead><tr><th>Tanuló</th><th>Teszt neve</th><th>#</th><th>Eredmény</th><th>Pont</th><th>Időpont</th></tr></thead>
     <tbody>${mine.map(r => `<tr>
       <td><strong>${esc(r.userName)}</strong></td>
       <td>${esc(r.testName)}</td>
-      <td><span class="tag ${r.pct >= 80 ? 'tag-green' : r.pct >= 60 ? 'tag-amber' : 'tag-red'}">${r.pct}%</span></td>
+      <td style="color:var(--muted);white-space:nowrap">${r.attempt}. kitöltés</td>
+      <td><span class="tag ${pctTag(r.pct)}">${r.pct}%</span></td>
       <td style="font-family:'JetBrains Mono',monospace;font-size:13px">${r.score} / ${r.total}</td>
-      <td style="color:var(--muted)">${esc(r.date)}</td>
+      <td style="color:var(--muted);white-space:nowrap">${fmtTs(r.ts)}</td>
     </tr>`).join('')}</tbody>
   </table></div>`;
 }

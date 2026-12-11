@@ -148,6 +148,12 @@ function requireAuth(req, res, next) {
   next();
 }
 
+// Anyone may create courses/tests; only the creator (or an admin) may change or delete them.
+function canManage(user, createdBy) {
+  return user.role === 'admin' || (createdBy != null && createdBy === user.id);
+}
+const FORBIDDEN_OWN = 'Csak a saját kurzusodat / tesztedet módosíthatod.';
+
 function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role))
@@ -219,6 +225,7 @@ app.get('/api/state', requireAuth, (req, res) => {
     id: c.id,
     name: c.name,
     desc: c.description,
+    createdBy: c.created_by,
   }));
   const tests = db.prepare('SELECT * FROM tests ORDER BY id').all().map(serializeTest);
   const numbered = `SELECT *, ROW_NUMBER() OVER (PARTITION BY user_id, test_id ORDER BY id) AS attempt FROM results`;
@@ -294,20 +301,26 @@ app.delete('/api/users/:id', requireAuth, requireRole('admin'), (req, res) => {
 
 // ─────────────────────────── courses ───────────────────────────
 
-app.post('/api/courses', requireAuth, requireRole('admin', 'teacher'), (req, res) => {
+app.post('/api/courses', requireAuth, (req, res) => {
   const name = String(req.body.name || '').trim();
   if (!name) return res.status(400).json({ error: 'Add meg a kurzus nevét.' });
-  db.prepare('INSERT INTO courses (name, description, created_at) VALUES (?, ?, ?)').run(
-    name, String(req.body.desc || req.body.description || '').trim(), Date.now()
+  db.prepare('INSERT INTO courses (name, description, created_by, created_at) VALUES (?, ?, ?, ?)').run(
+    name, String(req.body.desc || req.body.description || '').trim(), req.user.id, Date.now()
   );
-  logActivity(`📗 Új kurzus: ${name}`);
+  logActivity(`📗 Új kurzus: ${name} (${req.user.name})`);
   res.json({ ok: true });
 });
 
-app.delete('/api/courses/:id', requireAuth, requireRole('admin', 'teacher'), (req, res) => {
+app.delete('/api/courses/:id', requireAuth, (req, res) => {
   const id = Number(req.params.id);
   const c = db.prepare('SELECT * FROM courses WHERE id = ?').get(id);
   if (!c) return res.status(404).json({ error: 'Nincs ilyen kurzus.' });
+  if (!canManage(req.user, c.created_by)) return res.status(403).json({ error: FORBIDDEN_OWN });
+  // Deleting a course cascades to its tests: a non-admin may not take other people's tests with it.
+  if (req.user.role !== 'admin') {
+    const foreign = db.prepare('SELECT COUNT(*) AS n FROM tests WHERE course_id = ? AND (created_by IS NULL OR created_by != ?)').get(id, req.user.id).n;
+    if (foreign) return res.status(400).json({ error: 'A kurzusban mások tesztjei is vannak, ezért nem törölheted.' });
+  }
   db.prepare('DELETE FROM courses WHERE id = ?').run(id); // cascade deletes tests + questions
   logActivity(`🗑️ Kurzus törölve: ${c.name}`);
   res.json({ ok: true });
@@ -315,7 +328,7 @@ app.delete('/api/courses/:id', requireAuth, requireRole('admin', 'teacher'), (re
 
 // ─────────────────────────── tests ───────────────────────────
 
-app.post('/api/tests', requireAuth, requireRole('admin', 'teacher'), (req, res) => {
+app.post('/api/tests', requireAuth, (req, res) => {
   const name = String(req.body.name || '').trim();
   if (!name) return res.status(400).json({ error: 'Add meg a teszt nevét.' });
   const courseId = ensureCourseId(Number(req.body.courseId));
@@ -328,16 +341,17 @@ app.post('/api/tests', requireAuth, requireRole('admin', 'teacher'), (req, res) 
   res.json({ id: info.lastInsertRowid });
 });
 
-app.delete('/api/tests/:id', requireAuth, requireRole('admin', 'teacher'), (req, res) => {
+app.delete('/api/tests/:id', requireAuth, (req, res) => {
   const id = Number(req.params.id);
   const t = db.prepare('SELECT * FROM tests WHERE id = ?').get(id);
   if (!t) return res.status(404).json({ error: 'Nincs ilyen teszt.' });
+  if (!canManage(req.user, t.created_by)) return res.status(403).json({ error: FORBIDDEN_OWN });
   db.prepare('DELETE FROM tests WHERE id = ?').run(id);
   logActivity(`🗑️ Teszt törölve: ${t.name}`);
   res.json({ ok: true });
 });
 
-app.post('/api/tests/import', requireAuth, requireRole('admin', 'teacher'), (req, res, next) => {
+app.post('/api/tests/import', requireAuth, (req, res, next) => {
   try {
     const d = req.body || {};
     const raw = Array.isArray(d.questions) ? d.questions : [];
@@ -358,11 +372,12 @@ app.post('/api/tests/import', requireAuth, requireRole('admin', 'teacher'), (req
 
 // ─────────────────────────── questions ───────────────────────────
 
-app.post('/api/tests/:testId/questions', requireAuth, requireRole('admin', 'teacher'), (req, res, next) => {
+app.post('/api/tests/:testId/questions', requireAuth, (req, res, next) => {
   try {
     const testId = Number(req.params.testId);
     const t = db.prepare('SELECT * FROM tests WHERE id = ?').get(testId);
     if (!t) return res.status(404).json({ error: 'Nincs ilyen teszt.' });
+    if (!canManage(req.user, t.created_by)) return res.status(403).json({ error: FORBIDDEN_OWN });
     const q = validateQuestion(req.body.question || req.body);
     const max = db.prepare('SELECT COALESCE(MAX(position), -1) AS p FROM questions WHERE test_id = ?').get(testId).p;
     addQuestionRow(testId, q, max + 1);
@@ -373,11 +388,12 @@ app.post('/api/tests/:testId/questions', requireAuth, requireRole('admin', 'teac
   }
 });
 
-app.put('/api/questions/:id', requireAuth, requireRole('admin', 'teacher'), (req, res, next) => {
+app.put('/api/questions/:id', requireAuth, (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const existing = db.prepare('SELECT * FROM questions WHERE id = ?').get(id);
+    const existing = db.prepare('SELECT q.*, t.created_by AS owner FROM questions q JOIN tests t ON t.id = q.test_id WHERE q.id = ?').get(id);
     if (!existing) return res.status(404).json({ error: 'Nincs ilyen kérdés.' });
+    if (!canManage(req.user, existing.owner)) return res.status(403).json({ error: FORBIDDEN_OWN });
     const q = validateQuestion(req.body.question || req.body);
     db.prepare(
       'UPDATE questions SET type=?, text=?, options=?, correct=?, correct_text=?, multi_correct=?, explanation=? WHERE id=?'
@@ -388,10 +404,12 @@ app.put('/api/questions/:id', requireAuth, requireRole('admin', 'teacher'), (req
   }
 });
 
-app.delete('/api/questions/:id', requireAuth, requireRole('admin', 'teacher'), (req, res) => {
+app.delete('/api/questions/:id', requireAuth, (req, res) => {
   const id = Number(req.params.id);
-  const info = db.prepare('DELETE FROM questions WHERE id = ?').run(id);
-  if (!info.changes) return res.status(404).json({ error: 'Nincs ilyen kérdés.' });
+  const q = db.prepare('SELECT t.created_by AS owner FROM questions q JOIN tests t ON t.id = q.test_id WHERE q.id = ?').get(id);
+  if (!q) return res.status(404).json({ error: 'Nincs ilyen kérdés.' });
+  if (!canManage(req.user, q.owner)) return res.status(403).json({ error: FORBIDDEN_OWN });
+  db.prepare('DELETE FROM questions WHERE id = ?').run(id);
   res.json({ ok: true });
 });
 

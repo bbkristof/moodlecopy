@@ -1300,11 +1300,13 @@ async function delUser(id) {
   catch (e) { toast('❗ ' + e.message); }
 }
 
+// Anyone can create; only the creator or an admin can edit/delete (the server enforces the same rule).
+const canManage = item => me.role === 'admin' || (item.createdBy != null && item.createdBy === me.id);
+
 // ══ COURSES ══
 function renderCourses() {
-  const canEdit = me.role !== 'student';
-  document.getElementById('course-actions').innerHTML = canEdit
-    ? `<button class="btn btn-primary" onclick="showModal('modal-course')" style="margin-bottom:20px">+ Új kurzus</button>` : '';
+  document.getElementById('course-actions').innerHTML =
+    `<button class="btn btn-primary" onclick="showModal('modal-course')" style="margin-bottom:20px">+ Új kurzus</button>`;
   const cl = document.getElementById('course-list');
   if (!DB.courses.length) { cl.innerHTML = '<div class="empty"><div class="empty-icon">📚</div><div class="empty-text">Még nincs kurzus.<br>Hozz létre egyet a fenti gombbal!</div></div>'; return; }
   cl.innerHTML = DB.courses.map(c => {
@@ -1315,7 +1317,7 @@ function renderCourses() {
         ${c.desc ? `<div style="font-size:13px;color:var(--muted);margin-bottom:8px">${esc(c.desc)}</div>` : ''}
         <span class="tag tag-blue">${tCount} teszt</span>
       </div>
-      ${canEdit ? `<button class="btn btn-danger btn-sm" onclick="delCourse(${c.id})">Törlés</button>` : ''}
+      ${canManage(c) ? `<button class="btn btn-danger btn-sm" onclick="delCourse(${c.id})">Törlés</button>` : ''}
     </div>`;
   }).join('');
 }
@@ -1464,13 +1466,12 @@ async function generateAI() {
 
 // ══ TESTS ══
 function renderTests() {
-  const canEdit = me.role !== 'student';
-  document.getElementById('test-actions').innerHTML = canEdit
-    ? `<div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center">
+  document.getElementById('test-actions').innerHTML =
+    `<div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center">
         <button class="btn btn-primary" onclick="openNewTest()">+ Új teszt</button>
         <button class="btn" onclick="openImport()">📥 Importálás (Word → AI → JSON)</button>
-        <button class="btn" onclick="openAI()">🤖 AI generálás</button>
-      </div>` : '';
+        ${me.role !== 'student' ? `<button class="btn" onclick="openAI()">🤖 AI generálás</button>` : ''}
+      </div>`;
 
   const tl = document.getElementById('test-list');
   if (!DB.tests.length) {
@@ -1492,7 +1493,7 @@ function renderTests() {
             <span class="tag tag-gray">${qCount} kérdés</span>
           </div>
         </div>
-        ${canEdit ? `<div style="display:flex;gap:6px;flex-shrink:0">
+        ${canManage(t) ? `<div style="display:flex;gap:6px;flex-shrink:0">
           <button class="btn btn-sm" onclick="toggleEdit(${t.id})" style="${isEd ? 'background:var(--accent-bg);color:var(--accent);border-color:var(--accent-bd)' : ''}">${isEd ? '✕ Bezárás' : '✏ Szerkesztés'}</button>
           <button class="btn btn-danger btn-sm" onclick="delTest(${t.id})">Törlés</button>
         </div>` : ''}

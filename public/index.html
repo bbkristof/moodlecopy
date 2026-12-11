@@ -157,7 +157,7 @@ body {
 .nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
 
 /* ── MAIN ── */
-.main { flex: 1; padding: 32px; max-width: 920px; }
+.main { flex: 1; min-width: 0; padding: 32px; max-width: 920px; }
 .page { display: none; }
 .page.active { display: block; animation: fadeUp .25s ease both; }
 @keyframes fadeUp {
@@ -302,7 +302,7 @@ select { cursor: pointer; appearance: none; background-image: url("data:image/sv
 .tag-gray   { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
 
 /* ── TABLE ── */
-.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow); }
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow-x: auto; box-shadow: var(--shadow); }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th { text-align: left; padding: 11px 16px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; background: var(--surface2); border-bottom: 1px solid var(--border); }
 td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -705,10 +705,31 @@ body.pre-auth .topbar, body.pre-auth .layout, body.pre-auth .quiz-bar { display:
 .ai-hint { font-size: 12px; color: var(--muted); margin-top: -6px; margin-bottom: 14px; }
 
 /* ── RESPONSIVE ── */
-@media (max-width: 720px) {
+/* Tablet / phone: the sidebar turns into a horizontally scrollable menu strip under the topbar. */
+@media (max-width: 900px) {
+  .layout { flex-direction: column; }
+  .sidebar {
+    width: auto; height: auto; position: sticky; top: 56px; z-index: 90;
+    flex-direction: row; overflow-x: auto; overflow-y: hidden;
+    padding: 8px 12px; gap: 6px;
+    border-right: none; border-bottom: 1px solid var(--border);
+  }
+  .nav-section { display: none !important; }
+  .nav-item { flex-shrink: 0; white-space: nowrap; padding: 7px 12px; }
+  .main { padding: 20px 16px; max-width: none; }
+  .quiz-bar { padding: 10px 16px; flex-wrap: wrap; gap: 8px; }
+}
+@media (max-width: 600px) {
+  .topbar { padding: 0 12px; }
+  .user-pill { padding: 3px; }
+  #top-name, #top-role, .btn-label { display: none; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
-  .sidebar { display: none; }
-  .main { padding: 20px; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+  .page-title { font-size: 20px; }
+  .modal { padding: 20px 16px; }
+  .timer { font-size: 20px; }
+  .result-pct { font-size: 56px; }
+  .quiz-bar .btn { padding: 8px 12px; }
 }
 </style>
 </head>
@@ -772,8 +793,8 @@ body.pre-auth .topbar, body.pre-auth .layout, body.pre-auth .quiz-bar { display:
       <span id="top-name">—</span>
       <span class="tag" id="top-role" style="font-size:10px"></span>
     </div>
-    <button class="btn btn-sm" onclick="openPassword()" title="Jelszó módosítása">🔑 Jelszó</button>
-    <button class="btn btn-sm" onclick="logout()" title="Kijelentkezés">⎋ Kilépés</button>
+    <button class="btn btn-sm" onclick="openPassword()" title="Jelszó módosítása">🔑<span class="btn-label"> Jelszó</span></button>
+    <button class="btn btn-sm" onclick="logout()" title="Kijelentkezés">⎋<span class="btn-label"> Kilépés</span></button>
   </div>
 </header>
 
@@ -877,7 +898,7 @@ body.pre-auth .topbar, body.pre-auth .layout, body.pre-auth .quiz-bar { display:
     <div class="timer" id="q-timer">00:00</div>
   </div>
   <div style="display:flex;align-items:center;gap:12px">
-    <div class="tag tag-blue" id="q-live" style="font-size:13px;padding:5px 14px">0 / 0</div>
+    <div class="tag tag-blue" id="q-live" style="font-size:13px;padding:5px 14px;white-space:nowrap">0 / 0</div>
     <button class="btn" onclick="pauseQuiz()" title="Elmenti, hol tartasz, és később folytathatod">⏸ Szünet</button>
     <button class="btn btn-primary" onclick="submitQuiz(false)">✓ Teszt beadása</button>
   </div>
@@ -1288,7 +1309,7 @@ function renderCourses() {
   if (!DB.courses.length) { cl.innerHTML = '<div class="empty"><div class="empty-icon">📚</div><div class="empty-text">Még nincs kurzus.<br>Hozz létre egyet a fenti gombbal!</div></div>'; return; }
   cl.innerHTML = DB.courses.map(c => {
     const tCount = DB.tests.filter(t => t.courseId === c.id).length;
-    return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+    return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
       <div style="min-width:0">
         <div style="font-weight:700;font-size:15px;margin-bottom:4px">${esc(c.name)}</div>
         ${c.desc ? `<div style="font-size:13px;color:var(--muted);margin-bottom:8px">${esc(c.desc)}</div>` : ''}
@@ -1462,7 +1483,7 @@ function renderTests() {
     const tLabel = t.infinite ? '⏾ Nincs időkorlát' : (t.timeLimit || 60) + ' perc';
     const qCount = (t.questions || []).length;
     return `<div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
         <div style="min-width:0">
           <div style="font-weight:700;font-size:15px;letter-spacing:-.01em;margin-bottom:5px">${esc(t.name)}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
